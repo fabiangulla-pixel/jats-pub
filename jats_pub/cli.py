@@ -3,12 +3,12 @@
 Uso:  jats-pub --help
 """
 
-import shutil
 import subprocess
 
 import typer
 
 from jats_pub import __version__
+from jats_pub.entorno import HerramientaNoEncontrada, localizar_pandoc, localizar_quarto
 
 app = typer.Typer(add_completion=False)
 
@@ -22,14 +22,17 @@ def version() -> None:
 @app.command()
 def doctor() -> None:
     """Verifica que las herramientas externas del pipeline esten disponibles."""
-    quarto_path = shutil.which("quarto")
-    if quarto_path is None:
-        typer.echo("[FALTA] quarto: no se encontro en PATH")
-    else:
+    for nombre, localizar in (("quarto", localizar_quarto), ("pandoc", localizar_pandoc)):
+        try:
+            ruta = localizar()
+        except HerramientaNoEncontrada as error:
+            typer.echo(f"[FALTA] {error}")
+            continue
         resultado = subprocess.run(
-            [quarto_path, "--version"], capture_output=True, text=True, check=False
+            [str(ruta), "--version"], capture_output=True, text=True, check=False
         )
-        typer.echo(f"[OK] quarto {resultado.stdout.strip()} ({quarto_path})")
+        primera_linea = resultado.stdout.strip().splitlines()[0] if resultado.stdout else "?"
+        typer.echo(f"[OK] {nombre}: {primera_linea} ({ruta})")
 
 
 if __name__ == "__main__":

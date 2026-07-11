@@ -1,0 +1,127 @@
+"""Enriquece/corrige el JATS que produce Quarto con datos que Quarto no mapea
+bien o no mapea en absoluto:
+
+- Nombre/apellido: Quarto separa el ultimo token del "name" completo como
+  surname, lo que rompe apellidos compuestos hispanos (p. ej. "Rojas Delgado"
+  queda partido como given-names="Maria Fernanda Rojas", surname="Delgado").
+  Se corrige por posicion usando el Autor.nombre/Autor.apellido reales.
+- article-type: Quarto no expone un YAML estandar para esto; se fija segun
+  Articulo.tipo_articulo.
+- <permissions>: Quarto no genera bloque de licencia; se agrega desde
+  Revista.licencia.
+- <trans-abstract>: JATS permite un resumen adicional en otro idioma
+  (xml:lang); se agrega si el articulo tiene resumen_en.
+"""
+
+from lxml import etree
+
+from jats_pub.modelos.articulo import Articulo
+
+NS_XML = "http://www.w3.org/XML/1998/namespace"
+
+_LICENCIAS_URL = {
+    "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
+    "CC-BY-SA-4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "CC-BY-NC-4.0": "https://creativecommons.org/licenses/by-nc/4.0/",
+}
+
+
+def _corregir_nombres_autores(raiz: etree._Element, articulo: Articulo) -> None:
+    contribs = raiz.findall(".//contrib-group/contrib[@contrib-type='author']")
+    for contrib, autor in zip(contribs, articulo.autores, strict=False):
+        nombre_el = contrib.find("name")
+        if nombre_el is None:
+            continue
+        surname = nombre_el.find("surname")
+        given_names = nombre_el.find("given-names")
+        if surname is not None:
+            surname.text = autor.apellido
+        if given_names is not None:
+            given_names.text = autor.nombre
+
+
+def _fijar_article_type(raiz: etree._Element, articulo: Articulo) -> None:
+    raiz.set("article-type", articulo.tipo_articulo.value)
+
+
+def _agregar_permisos(raiz: etree._Element, licencia: str) -> None:
+    article_meta = raiz.find(".//article-meta")
+    if article_meta is None:
+        return
+    if article_meta.find("permissions") is not None:
+        return
+
+    permissions = etree.Element("permissions")
+    license_el = etree.SubElement(permissions, "license")
+    url_licencia = _LICENCIAS_URL.get(licencia)
+    if url_licencia:
+        license_el.set("{http://www.w3.org/1999/xlink}href", url_licencia)
+    license_p = etree.SubElement(license_el, "license-p")
+    license_p.text = licencia
+
+    # Orden exigido por el modelo de contenido de JATS: ... history?,
+    # permissions?, self-uri*, abstract* ... Insertarlo al final de
+    # <article-meta> (despues de abstract/kwd-group) rompe el orden y la
+    # validacion XSD lo rechaza.
+    historia = article_meta.find("history")
+    abstract_es = article_meta.find("abstract")
+    if historia is not None:
+        historia.addnext(permissions)
+    elif abstract_es is not None:
+        abstract_es.addprevious(permissions)
+    else:
+        article_meta.append(permissions)
+
+
+def _envolver_texto_suelto_en_p(elemento: etree._Element) -> None:
+    """JATS exige que <abstract>/<trans-abstract> tengan contenido element-only:
+    si Quarto dejo el resumen como texto directo (sin <p>), se envuelve.
+    """
+    if elemento.text and elemento.text.strip() and len(elemento) == 0:
+        texto = elemento.text
+        elemento.text = None
+        p = etree.SubElement(elemento, "p")
+        p.text = texto.strip()
+
+
+def _agregar_trans_abstract(raiz: etree._Element, articulo: Articulo) -> None:
+    article_meta = raiz.find(".//article-meta")
+    if article_meta is None:
+        return
+
+    abstract_es = article_meta.find("abstract")
+    if abstract_es is not None:
+        _envolver_texto_suelto_en_p(abstract_es)
+
+    if not articulo.resumen_en:
+        return
+    if article_meta.find("trans-abstract") is not None:
+        return
+
+    trans_abstract = etree.Element("trans-abstract")
+    trans_abstract.set(f"{{{NS_XML}}}lang", "en")
+    p = etree.SubElement(trans_abstract, "p")
+    p.text = articulo.resumen_en
+
+    if abstract_es is not None:
+        abstract_es.addnext(trans_abstract)
+    else:
+        article_meta.append(trans_abstract)
+
+
+def enriquecer_jats(jats_xml: str, articulo: Articulo, licencia: str = "CC-BY-4.0") -> str:
+    """Aplica todas las correcciones/enriquecimientos y devuelve el XML final."""
+    parser = etree.XMLParser(remove_blank_text=False)
+    raiz = etree.fromstring(jats_xml.encode("utf-8"), parser=parser)
+
+    _corregir_nombres_autores(raiz, articulo)
+    _fijar_article_type(raiz, articulo)
+    _agregar_permisos(raiz, licencia)
+    _agregar_trans_abstract(raiz, articulo)
+
+    doctype = (
+        '<!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Archiving '
+        'and Interchange DTD v1.2 20190208//EN" "JATS-archivearticle1.dtd">'
+    )
+    cuerpo = etree.tostring(raiz, pretty_print=True, encoding="unicode")
+    return f'<?xml version="1.0" encoding="utf-8" ?>\n{doctype}\n\n{cuerpo}'
