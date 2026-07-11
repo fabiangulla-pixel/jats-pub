@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=70", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jats-pub"
+version = "0.1.0"
+description = "Single-source publishing local: Markdown/Word -> JATS canonico + PDF/HTML/EPUB + depositos a indexadores (DOAJ, CrossRef, SciELO, Redalyc)"
+requires-python = ">=3.12"
+dependencies = [
+    "typer>=0.12",
+    "pydantic>=2.7",
+    "lxml>=5.2",
+    "python-docx>=1.1",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+gui = [
+    "PySide6>=6.6",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+]
+
+[project.scripts]
+jats-pub = "jats_pub.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["jats_pub*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+markers = [
+    "slow: tests que requieren I/O externo (Quarto, red)",
+    "integration: tests de pipeline completo (docx -> JATS/PDF/HTML)",
+    "unit: tests de modulo aislado",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "C4", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"jats_pub/cli.py" = ["B008"]

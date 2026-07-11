@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+*.db
+*.sqlite*
+.env
+.quarto/
+_book/
+outputs/
+logs/
