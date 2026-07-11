@@ -1,0 +1,78 @@
+# Metadatos del articulo de muestra. La GUI de fases posteriores generara
+# este mismo formato; mientras tanto se escribe a mano junto al .docx.
+revista:
+  nombre: Acta Colombiana de Psicologia
+  issn_electronico: "0123-9155"
+  institucion_editora: Universidad Catolica de Colombia
+  editor_jefe: Jane Doe
+  email: acta.psicologia@ucatolica.edu.co
+  licencia: CC-BY-4.0
+
+articulo:
+  titulo: >-
+    Bienestar psicologico y uso de redes sociales en estudiantes
+    universitarios: un estudio correlacional
+  tipo_articulo: research-article
+  autores:
+    - nombre: Maria Fernanda
+      apellido: Rojas Delgado
+      orcid: 0000-0002-1825-0097
+      afiliacion: Universidad Catolica de Colombia
+    - nombre: Camilo Andres
+      apellido: Suarez Pena
+      afiliacion: Universidad Catolica de Colombia
+  resumen_es: >-
+    Este estudio examino la relacion entre el bienestar psicologico y el
+    tiempo de uso de redes sociales en una muestra de 214 estudiantes
+    universitarios de Bogota, Colombia. Se aplico un diseno correlacional
+    transversal utilizando la Escala de Bienestar Psicologico de Ryff y un
+    cuestionario de habitos de uso de redes sociales. Los resultados muestran
+    una correlacion negativa moderada entre el tiempo diario de uso y las
+    dimensiones de autoaceptacion y relaciones positivas.
+  resumen_en: >-
+    This study examined the relationship between psychological well-being and
+    social media use time in a sample of 214 university students in Bogota,
+    Colombia. Results show a moderate negative correlation between daily use
+    time and the self-acceptance and positive relations dimensions.
+  palabras_clave_es:
+    - bienestar psicologico
+    - redes sociales
+    - estudiantes universitarios
+    - Colombia
+  palabras_clave_en:
+    - psychological well-being
+    - social media
+    - university students
+    - Colombia
+  referencias:
+    - autores: "Diener, E. and Seligman, M. E. P."
+      titulo: "Beyond money: Toward an economy of well-being"
+      anio: 2004
+      fuente: Psychological Science in the Public Interest
+      volumen: "5"
+      numero: "1"
+      paginas: "1-31"
+      doi: 10.1111/j.0963-7214.2004.00501001.x
+    - autores: "Kross, E. and Verduyn, P. and Demiralp, E."
+      titulo: "Facebook use predicts declines in subjective well-being in young adults"
+      anio: 2013
+      fuente: PLOS ONE
+      volumen: "8"
+      numero: "8"
+      doi: 10.1371/journal.pone.0069841
+    - autores: "Ryff, C. D."
+      titulo: "Happiness is everything, or is it? Explorations on the meaning of psychological well-being"
+      anio: 1989
+      fuente: Journal of Personality and Social Psychology
+      volumen: "57"
+      numero: "6"
+      paginas: "1069-1081"
+      doi: 10.1037/0022-3514.57.6.1069
+    - autores: "Twenge, J. M."
+      titulo: "More time on technology, less happiness?"
+      anio: 2019
+      fuente: Current Directions in Psychological Science
+      volumen: "28"
+      numero: "4"
+      paginas: "372-379"
+      doi: 10.1177/0963721419838244
