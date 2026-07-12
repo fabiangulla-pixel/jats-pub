@@ -73,6 +73,16 @@ def procesar(
             typer.echo("[crossref] INVALIDO:")
             for error in resultado.validacion_crossref.errores:
                 typer.echo(f"  - {error}")
+    if resultado.validacion_doaj is not None:
+        if resultado.validacion_doaj.valido:
+            typer.echo("[doaj] VALIDO segun las reglas de la API de DOAJ")
+        else:
+            fallo = True
+            typer.echo("[doaj] INVALIDO (DOAJ lo rechazaria):")
+            for error in resultado.validacion_doaj.errores:
+                typer.echo(f"  - {error}")
+        for advertencia in resultado.validacion_doaj.advertencias:
+            typer.echo(f"  [doaj:advertencia] {advertencia}")
     if fallo:
         raise typer.Exit(code=1)
 

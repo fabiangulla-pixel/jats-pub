@@ -51,6 +51,20 @@ def test_pipeline_genera_deposito_crossref_valido(tmp_path: Path) -> None:
 
 
 @pytest.mark.integration
+def test_pipeline_genera_articulo_doaj_valido(tmp_path: Path) -> None:
+    resultado = procesar_articulo(
+        MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("doaj",)
+    )
+
+    assert "doaj" in resultado.salidas
+    contenido = resultado.salidas["doaj"].read_text(encoding="utf-8")
+    assert '"bibjson"' in contenido
+    assert resultado.validacion_doaj is not None
+    assert resultado.validacion_doaj.valido, resultado.validacion_doaj.errores
+    assert resultado.validacion_doaj.advertencias == []
+
+
+@pytest.mark.integration
 @pytest.mark.slow
 def test_pipeline_punta_a_punta_con_docx_de_muestra(tmp_path: Path) -> None:
     resultado = procesar_articulo(

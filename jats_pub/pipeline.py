@@ -6,6 +6,7 @@ tuberias de salida), en una sola llamada. Cada salida parte del mismo cuerpo
 Markdown + los mismos metadatos: single source publishing.
 """
 
+import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -20,12 +21,17 @@ from jats_pub.indexadores.crossref import (
     generar_deposito,
     validar_deposito,
 )
+from jats_pub.indexadores.doaj import (
+    ResultadoValidacionDoaj,
+    generar_articulo_doaj,
+    validar_articulo_doaj,
+)
 from jats_pub.metadatos import cargar_metadatos
 from jats_pub.normalizador_word.convertir import docx_a_markdown
 from jats_pub.normalizador_word.limpieza import ReporteLimpieza, limpiar_markdown
 from jats_pub.normalizador_word.secciones import extraer_cuerpo
 
-FORMATOS_VALIDOS = ("jats", "pdf", "html", "crossref")
+FORMATOS_VALIDOS = ("jats", "pdf", "html", "crossref", "doaj")
 
 
 class FormatoDesconocido(ValueError):
@@ -38,6 +44,7 @@ class ResultadoPipeline:
     reporte_limpieza: ReporteLimpieza | None = None
     validacion_jats: ResultadoValidacion | None = None
     validacion_crossref: ResultadoValidacionCrossref | None = None
+    validacion_doaj: ResultadoValidacionDoaj | None = None
 
 
 def procesar_articulo(
@@ -112,5 +119,12 @@ def procesar_articulo(
         ruta_deposito = carpeta_salidas / f"{base}_crossref.xml"
         ruta_deposito.write_text(deposito, encoding="utf-8")
         resultado.salidas["crossref"] = ruta_deposito
+
+    if "doaj" in formatos:
+        payload = generar_articulo_doaj(revista, articulo)
+        resultado.validacion_doaj = validar_articulo_doaj(payload)
+        ruta_doaj = carpeta_salidas / f"{base}_doaj.json"
+        ruta_doaj.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        resultado.salidas["doaj"] = ruta_doaj
 
     return resultado

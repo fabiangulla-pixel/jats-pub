@@ -1,0 +1,53 @@
+{
+  "bibjson": {
+    "title": "Bienestar psicologico y uso de redes sociales en estudiantes universitarios: un estudio correlacional",
+    "author": [
+      {
+        "name": "Maria Fernanda Rojas Delgado",
+        "affiliation": "Universidad Catolica de Colombia",
+        "orcid_id": "https://orcid.org/0000-0002-1825-0097"
+      },
+      {
+        "name": "Camilo Andres Suarez Pena",
+        "affiliation": "Universidad Catolica de Colombia"
+      }
+    ],
+    "abstract": "Este estudio examino la relacion entre el bienestar psicologico y el tiempo de uso de redes sociales en una muestra de 214 estudiantes universitarios de Bogota, Colombia. Se aplico un diseno correlacional transversal utilizando la Escala de Bienestar Psicologico de Ryff y un cuestionario de habitos de uso de redes sociales. Los resultados muestran una correlacion negativa moderada entre el tiempo diario de uso y las dimensiones de autoaceptacion y relaciones positivas.",
+    "identifier": [
+      {
+        "type": "eissn",
+        "id": "0123-9155"
+      },
+      {
+        "type": "doi",
+        "id": "10.14718/acp.2026.29.1.5"
+      }
+    ],
+    "journal": {
+      "title": "Acta Colombiana de Psicologia",
+      "language": [
+        "es"
+      ],
+      "volume": "29",
+      "number": "1",
+      "publisher": "Universidad Catolica de Colombia"
+    },
+    "keywords": [
+      "bienestar psicologico",
+      "redes sociales",
+      "estudiantes universitarios",
+      "Colombia"
+    ],
+    "year": "2026",
+    "month": "7",
+    "link": [
+      {
+        "type": "fulltext",
+        "url": "https://actacolombianapsicologia.ucatolica.edu.co/article/view/demo",
+        "content_type": "text/html"
+      }
+    ],
+    "start_page": "45",
+    "end_page": "62"
+  }
+}
