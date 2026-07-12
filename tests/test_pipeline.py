@@ -38,6 +38,20 @@ def test_procesar_articulo_rechaza_formato_desconocido(tmp_path: Path) -> None:
 
 @pytest.mark.integration
 @pytest.mark.slow
+def test_pipeline_genera_deposito_crossref_valido(tmp_path: Path) -> None:
+    resultado = procesar_articulo(
+        MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("crossref",)
+    )
+
+    assert "crossref" in resultado.salidas
+    deposito = resultado.salidas["crossref"].read_text(encoding="utf-8")
+    assert "<doi>10.14718/acp.2026.29.1.5</doi>" in deposito
+    assert resultado.validacion_crossref is not None
+    assert resultado.validacion_crossref.valido, resultado.validacion_crossref.errores
+
+
+@pytest.mark.integration
+@pytest.mark.slow
 def test_pipeline_punta_a_punta_con_docx_de_muestra(tmp_path: Path) -> None:
     resultado = procesar_articulo(
         MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("jats", "pdf", "html")

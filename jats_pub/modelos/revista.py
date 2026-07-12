@@ -12,3 +12,9 @@ class Revista(BaseModel):
     institucion_editora: str
     licencia: str = "CC-BY-4.0"
     url: str | None = None
+    idioma: str = "es"
+    # Datos del depositante para registros CrossRef; si faltan se usan los de
+    # la propia revista/institucion.
+    depositante_nombre: str | None = None
+    depositante_email: str | None = None
+    registrante: str | None = None

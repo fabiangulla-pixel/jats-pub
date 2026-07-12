@@ -5,6 +5,7 @@ declarar el idioma de cada <abstract>/<kwd-group> por separado (xml:lang), tal
 como se vio en la salida real de gbpublisher (resumen en 3 idiomas).
 """
 
+import datetime
 from enum import StrEnum
 
 from pydantic import BaseModel
@@ -29,6 +30,12 @@ class Articulo(BaseModel):
     palabras_clave_es: list[str] = []
     palabras_clave_en: list[str] = []
     doi: str | None = None
+    url: str | None = None
+    fecha_publicacion: datetime.date | None = None
+    volumen: str | None = None
+    numero: str | None = None
+    primera_pagina: str | None = None
+    ultima_pagina: str | None = None
     referencias: list[Referencia] = []
 
     @property

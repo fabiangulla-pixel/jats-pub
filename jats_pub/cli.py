@@ -41,9 +41,11 @@ def procesar(
     docx: Path = typer.Argument(..., help="Articulo en Word (.docx)"),
     metadatos: Path = typer.Option(..., "--metadatos", "-m", help="YAML de revista+articulo"),
     salidas: Path = typer.Option(Path("salidas"), "--salidas", "-s", help="Carpeta de salidas"),
-    formatos: str = typer.Option("jats,pdf,html", "--formatos", "-f", help="ej: jats,pdf"),
+    formatos: str = typer.Option(
+        "jats,pdf,html", "--formatos", "-f", help="ej: jats,pdf,html,crossref"
+    ),
 ) -> None:
-    """Corre el pipeline completo: docx + metadatos -> JATS validado + PDF + HTML."""
+    """Corre el pipeline completo: docx + metadatos -> JATS validado + PDF + HTML + CrossRef."""
     from jats_pub.pipeline import procesar_articulo
 
     tupla_formatos = tuple(f.strip() for f in formatos.split(",") if f.strip())
@@ -53,14 +55,26 @@ def procesar(
         typer.echo(f"[limpieza] {resultado.reporte_limpieza.total_cambios} cambios aplicados")
     for formato, ruta in resultado.salidas.items():
         typer.echo(f"[salida] {formato}: {ruta}")
+
+    fallo = False
     if resultado.validacion_jats is not None:
         if resultado.validacion_jats.valido:
             typer.echo("[jats] VALIDO contra NISO JATS Archiving 1.2")
         else:
+            fallo = True
             typer.echo("[jats] INVALIDO:")
             for error in resultado.validacion_jats.errores:
                 typer.echo(f"  - {error}")
-            raise typer.Exit(code=1)
+    if resultado.validacion_crossref is not None:
+        if resultado.validacion_crossref.valido:
+            typer.echo("[crossref] VALIDO contra el esquema oficial CrossRef 5.5.0")
+        else:
+            fallo = True
+            typer.echo("[crossref] INVALIDO:")
+            for error in resultado.validacion_crossref.errores:
+                typer.echo(f"  - {error}")
+    if fallo:
+        raise typer.Exit(code=1)
 
 
 if __name__ == "__main__":

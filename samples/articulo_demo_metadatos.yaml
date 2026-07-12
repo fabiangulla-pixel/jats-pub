@@ -13,6 +13,14 @@ articulo:
     Bienestar psicologico y uso de redes sociales en estudiantes
     universitarios: un estudio correlacional
   tipo_articulo: research-article
+  # Campos requeridos para el deposito CrossRef (DOI de ejemplo, no real):
+  doi: 10.14718/acp.2026.29.1.5
+  url: https://actacolombianapsicologia.ucatolica.edu.co/article/view/demo
+  fecha_publicacion: 2026-07-01
+  volumen: "29"
+  numero: "1"
+  primera_pagina: "45"
+  ultima_pagina: "62"
   autores:
     - nombre: Maria Fernanda
       apellido: Rojas Delgado

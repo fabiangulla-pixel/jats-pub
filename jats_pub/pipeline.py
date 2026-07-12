@@ -15,12 +15,17 @@ from jats_pub.canonico.generar_qmd import construir_qmd
 from jats_pub.canonico.render import renderizar_a_archivo, renderizar_jats
 from jats_pub.canonico.validar import ResultadoValidacion, validar_contra_jats_archiving
 from jats_pub.entorno import localizar_xsd_jats_archiving
+from jats_pub.indexadores.crossref import (
+    ResultadoValidacionCrossref,
+    generar_deposito,
+    validar_deposito,
+)
 from jats_pub.metadatos import cargar_metadatos
 from jats_pub.normalizador_word.convertir import docx_a_markdown
 from jats_pub.normalizador_word.limpieza import ReporteLimpieza, limpiar_markdown
 from jats_pub.normalizador_word.secciones import extraer_cuerpo
 
-FORMATOS_VALIDOS = ("jats", "pdf", "html")
+FORMATOS_VALIDOS = ("jats", "pdf", "html", "crossref")
 
 
 class FormatoDesconocido(ValueError):
@@ -32,6 +37,7 @@ class ResultadoPipeline:
     salidas: dict[str, Path] = field(default_factory=dict)
     reporte_limpieza: ReporteLimpieza | None = None
     validacion_jats: ResultadoValidacion | None = None
+    validacion_crossref: ResultadoValidacionCrossref | None = None
 
 
 def procesar_articulo(
@@ -99,5 +105,12 @@ def procesar_articulo(
         resultado.salidas["html"] = renderizar_a_archivo(
             qmd_html, "html", carpeta_salidas / f"{base}.html", ruta_bib=ruta_bib
         )
+
+    if "crossref" in formatos:
+        deposito = generar_deposito(revista, articulo)
+        resultado.validacion_crossref = validar_deposito(deposito)
+        ruta_deposito = carpeta_salidas / f"{base}_crossref.xml"
+        ruta_deposito.write_text(deposito, encoding="utf-8")
+        resultado.salidas["crossref"] = ruta_deposito
 
     return resultado
