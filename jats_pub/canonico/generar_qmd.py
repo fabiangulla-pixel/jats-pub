@@ -25,7 +25,7 @@ def construir_qmd(
     articulo: Articulo,
     cuerpo_markdown: str,
     ruta_bib: str | None = None,
-    formato: str = "jats_archiving",
+    formato: str | dict = "jats_archiving",
 ) -> str:
     """Devuelve el contenido completo de un .qmd: YAML frontmatter + cuerpo."""
     frontmatter: dict = {

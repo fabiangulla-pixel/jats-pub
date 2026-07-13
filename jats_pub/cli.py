@@ -42,10 +42,10 @@ def procesar(
     metadatos: Path = typer.Option(..., "--metadatos", "-m", help="YAML de revista+articulo"),
     salidas: Path = typer.Option(Path("salidas"), "--salidas", "-s", help="Carpeta de salidas"),
     formatos: str = typer.Option(
-        "jats,pdf,html", "--formatos", "-f", help="ej: jats,pdf,html,crossref"
+        "jats,pdf,html", "--formatos", "-f", help="ej: jats,pdf,pdfa,html,crossref,doaj"
     ),
 ) -> None:
-    """Corre el pipeline completo: docx + metadatos -> JATS validado + PDF + HTML + CrossRef."""
+    """Corre el pipeline completo: docx + metadatos -> JATS/PDF/PDFA/HTML/CrossRef/DOAJ."""
     from jats_pub.pipeline import procesar_articulo
 
     tupla_formatos = tuple(f.strip() for f in formatos.split(",") if f.strip())
@@ -83,6 +83,12 @@ def procesar(
                 typer.echo(f"  - {error}")
         for advertencia in resultado.validacion_doaj.advertencias:
             typer.echo(f"  [doaj:advertencia] {advertencia}")
+    if resultado.validacion_pdfa is not None:
+        if resultado.validacion_pdfa.valido:
+            typer.echo("[pdfa] VALIDO PDF/A-2b (veraPDF)")
+        else:
+            fallo = True
+            typer.echo(f"[pdfa] INVALIDO:\n  {resultado.validacion_pdfa.detalle}")
     if fallo:
         raise typer.Exit(code=1)
 

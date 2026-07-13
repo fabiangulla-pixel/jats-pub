@@ -13,6 +13,7 @@ from pathlib import Path
 from jats_pub.canonico.bibliografia import referencias_a_bibtex
 from jats_pub.canonico.enriquecer import enriquecer_jats
 from jats_pub.canonico.generar_qmd import construir_qmd
+from jats_pub.canonico.pdfa import ResultadoValidacionPdfa, generar_pdfa, validar_pdfa
 from jats_pub.canonico.render import renderizar_a_archivo, renderizar_jats
 from jats_pub.canonico.validar import ResultadoValidacion, validar_contra_jats_archiving
 from jats_pub.entorno import localizar_xsd_jats_archiving
@@ -31,7 +32,7 @@ from jats_pub.normalizador_word.convertir import docx_a_markdown
 from jats_pub.normalizador_word.limpieza import ReporteLimpieza, limpiar_markdown
 from jats_pub.normalizador_word.secciones import extraer_cuerpo
 
-FORMATOS_VALIDOS = ("jats", "pdf", "html", "crossref", "doaj")
+FORMATOS_VALIDOS = ("jats", "pdf", "pdfa", "html", "crossref", "doaj")
 
 
 class FormatoDesconocido(ValueError):
@@ -45,6 +46,7 @@ class ResultadoPipeline:
     validacion_jats: ResultadoValidacion | None = None
     validacion_crossref: ResultadoValidacionCrossref | None = None
     validacion_doaj: ResultadoValidacionDoaj | None = None
+    validacion_pdfa: ResultadoValidacionPdfa | None = None
 
 
 def procesar_articulo(
@@ -104,6 +106,17 @@ def procesar_articulo(
         resultado.salidas["pdf"] = renderizar_a_archivo(
             qmd_pdf, "pdf", carpeta_salidas / f"{base}.pdf", ruta_bib=ruta_bib
         )
+
+    if "pdfa" in formatos:
+        ruta_pdfa = generar_pdfa(
+            articulo,
+            cuerpo,
+            carpeta_salidas / f"{base}_pdfa.pdf",
+            ruta_bib=ruta_bib,
+            idioma=f"{revista.idioma}-CO" if revista.idioma == "es" else revista.idioma,
+        )
+        resultado.validacion_pdfa = validar_pdfa(ruta_pdfa)
+        resultado.salidas["pdfa"] = ruta_pdfa
 
     if "html" in formatos:
         qmd_html = construir_qmd(

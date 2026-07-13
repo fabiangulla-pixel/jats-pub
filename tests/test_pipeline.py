@@ -51,6 +51,19 @@ def test_pipeline_genera_deposito_crossref_valido(tmp_path: Path) -> None:
 
 
 @pytest.mark.integration
+@pytest.mark.slow
+def test_pipeline_genera_pdfa_valido(tmp_path: Path) -> None:
+    resultado = procesar_articulo(
+        MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("pdfa",)
+    )
+
+    assert "pdfa" in resultado.salidas
+    assert resultado.salidas["pdfa"].read_bytes().startswith(b"%PDF-")
+    assert resultado.validacion_pdfa is not None
+    assert resultado.validacion_pdfa.valido, resultado.validacion_pdfa.detalle
+
+
+@pytest.mark.integration
 def test_pipeline_genera_articulo_doaj_valido(tmp_path: Path) -> None:
     resultado = procesar_articulo(
         MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("doaj",)
