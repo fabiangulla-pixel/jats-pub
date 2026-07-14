@@ -11,11 +11,16 @@ bien o no mapea en absoluto:
   Revista.licencia.
 - <trans-abstract>: JATS permite un resumen adicional en otro idioma
   (xml:lang); se agrega si el articulo tiene resumen_en.
+- <journal-meta>/<article-id doi>: Quarto no recibe datos de la REVISTA en su
+  YAML (solo del articulo), asi que nunca escribe ISSN ni el DOI del articulo
+  — un vacio real que rompe indexacion, no solo un detalle de SciELO. Se
+  inyectan aqui desde Revista/Articulo.
 """
 
 from lxml import etree
 
 from jats_pub.modelos.articulo import Articulo
+from jats_pub.modelos.revista import Revista
 
 NS_XML = "http://www.w3.org/XML/1998/namespace"
 
@@ -24,6 +29,52 @@ _LICENCIAS_URL = {
     "CC-BY-SA-4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
     "CC-BY-NC-4.0": "https://creativecommons.org/licenses/by-nc/4.0/",
 }
+
+
+def _agregar_journal_meta(raiz: etree._Element, revista: Revista) -> None:
+    front = raiz.find("front")
+    if front is None:
+        return
+
+    journal_meta = front.find("journal-meta")
+    if journal_meta is None:
+        journal_meta = etree.Element("journal-meta")
+        front.insert(0, journal_meta)
+    else:
+        # Vaciar lo que Quarto haya dejado (por ejemplo un journal-meta vacio)
+        # para no duplicar si esta funcion se corre mas de una vez.
+        for hijo in list(journal_meta):
+            journal_meta.remove(hijo)
+
+    titulo_grupo = etree.SubElement(journal_meta, "journal-title-group")
+    titulo = etree.SubElement(titulo_grupo, "journal-title")
+    titulo.text = revista.nombre
+
+    if revista.issn_electronico:
+        issn_e = etree.SubElement(journal_meta, "issn", **{"pub-type": "epub"})
+        issn_e.text = revista.issn_electronico
+    if revista.issn_impreso:
+        issn_p = etree.SubElement(journal_meta, "issn", **{"pub-type": "ppub"})
+        issn_p.text = revista.issn_impreso
+
+    publisher = etree.SubElement(journal_meta, "publisher")
+    publisher_name = etree.SubElement(publisher, "publisher-name")
+    publisher_name.text = revista.institucion_editora
+
+
+def _agregar_article_id_doi(raiz: etree._Element, articulo: Articulo) -> None:
+    if not articulo.doi:
+        return
+    article_meta = raiz.find(".//article-meta")
+    if article_meta is None:
+        return
+    if article_meta.find("article-id[@pub-id-type='doi']") is not None:
+        return
+
+    article_id = etree.Element("article-id", **{"pub-id-type": "doi"})
+    article_id.text = articulo.doi
+    # article-id debe ser el primer hijo de article-meta segun el modelo JATS.
+    article_meta.insert(0, article_id)
 
 
 def _corregir_nombres_autores(raiz: etree._Element, articulo: Articulo) -> None:
@@ -109,14 +160,16 @@ def _agregar_trans_abstract(raiz: etree._Element, articulo: Articulo) -> None:
         article_meta.append(trans_abstract)
 
 
-def enriquecer_jats(jats_xml: str, articulo: Articulo, licencia: str = "CC-BY-4.0") -> str:
+def enriquecer_jats(jats_xml: str, articulo: Articulo, revista: Revista) -> str:
     """Aplica todas las correcciones/enriquecimientos y devuelve el XML final."""
     parser = etree.XMLParser(remove_blank_text=False)
     raiz = etree.fromstring(jats_xml.encode("utf-8"), parser=parser)
 
+    _agregar_journal_meta(raiz, revista)
+    _agregar_article_id_doi(raiz, articulo)
     _corregir_nombres_autores(raiz, articulo)
     _fijar_article_type(raiz, articulo)
-    _agregar_permisos(raiz, licencia)
+    _agregar_permisos(raiz, revista.licencia)
     _agregar_trans_abstract(raiz, articulo)
 
     doctype = (

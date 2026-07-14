@@ -42,10 +42,13 @@ def procesar(
     metadatos: Path = typer.Option(..., "--metadatos", "-m", help="YAML de revista+articulo"),
     salidas: Path = typer.Option(Path("salidas"), "--salidas", "-s", help="Carpeta de salidas"),
     formatos: str = typer.Option(
-        "jats,pdf,html", "--formatos", "-f", help="ej: jats,pdf,pdfa,html,crossref,doaj"
+        "jats,pdf,html",
+        "--formatos",
+        "-f",
+        help="ej: jats,pdf,pdfa,html,crossref,doaj,scielo,redalyc",
     ),
 ) -> None:
-    """Corre el pipeline completo: docx + metadatos -> JATS/PDF/PDFA/HTML/CrossRef/DOAJ."""
+    """Pipeline completo: docx+metadatos -> JATS/PDF/PDFA/HTML/CrossRef/DOAJ/SciELO/Redalyc."""
     from jats_pub.pipeline import procesar_articulo
 
     tupla_formatos = tuple(f.strip() for f in formatos.split(",") if f.strip())
@@ -89,6 +92,24 @@ def procesar(
         else:
             fallo = True
             typer.echo(f"[pdfa] INVALIDO:\n  {resultado.validacion_pdfa.detalle}")
+    if resultado.chequeo_scielo is not None:
+        if resultado.chequeo_scielo.valido:
+            typer.echo("[scielo] cumple las reglas de estilo criticas de SPS")
+        else:
+            fallo = True
+            typer.echo("[scielo] NO cumple reglas criticas de estilo SPS:")
+            for chequeo in resultado.chequeo_scielo.chequeos:
+                if chequeo.critico and not chequeo.cumple:
+                    typer.echo(f"  - {chequeo.regla}: {chequeo.detalle}")
+        for chequeo in resultado.chequeo_scielo.recomendaciones_pendientes:
+            typer.echo(f"  [scielo:recomendado] {chequeo.regla}: {chequeo.detalle}")
+    if resultado.chequeo_redalyc is not None:
+        if resultado.chequeo_redalyc.completo:
+            typer.echo("[redalyc] metadatos completos segun guias de autor publicas")
+        else:
+            typer.echo("[redalyc] metadatos incompletos (no bloqueante, sin esquema oficial):")
+            for chequeo in resultado.chequeo_redalyc.faltantes:
+                typer.echo(f"  - {chequeo.campo}: {chequeo.detalle}")
     if fallo:
         raise typer.Exit(code=1)
 

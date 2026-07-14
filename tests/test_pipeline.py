@@ -79,6 +79,30 @@ def test_pipeline_genera_articulo_doaj_valido(tmp_path: Path) -> None:
 
 @pytest.mark.integration
 @pytest.mark.slow
+def test_pipeline_chequeo_scielo_no_escribe_jats_si_no_se_pidio(tmp_path: Path) -> None:
+    resultado = procesar_articulo(
+        MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("scielo",)
+    )
+
+    assert "jats" not in resultado.salidas  # no se pidio como salida explicita
+    assert resultado.chequeo_scielo is not None
+    assert resultado.chequeo_scielo.valido, [
+        c for c in resultado.chequeo_scielo.chequeos if c.critico and not c.cumple
+    ]
+
+
+@pytest.mark.integration
+def test_pipeline_chequeo_redalyc(tmp_path: Path) -> None:
+    resultado = procesar_articulo(
+        MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("redalyc",)
+    )
+
+    assert resultado.chequeo_redalyc is not None
+    assert resultado.chequeo_redalyc.completo, resultado.chequeo_redalyc.faltantes
+
+
+@pytest.mark.integration
+@pytest.mark.slow
 def test_pipeline_punta_a_punta_con_docx_de_muestra(tmp_path: Path) -> None:
     resultado = procesar_articulo(
         MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("jats", "pdf", "html")

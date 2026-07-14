@@ -11,6 +11,7 @@ from jats_pub.entorno import localizar_xsd_jats_archiving
 from jats_pub.modelos.articulo import Articulo, TipoArticulo
 from jats_pub.modelos.autor import Autor
 from jats_pub.modelos.referencia import Referencia
+from jats_pub.modelos.revista import Revista
 
 
 def _articulo_demo() -> Articulo:
@@ -24,11 +25,21 @@ def _articulo_demo() -> Articulo:
         resumen_es="Resumen en espaniol de prueba.",
         resumen_en="English abstract for testing.",
         palabras_clave_es=["bienestar psicologico", "redes sociales"],
+        doi="10.14718/acp.2026.29.1.5",
         referencias=[
             Referencia(
                 autores="Ryff, C. D.", titulo="Happiness is everything", anio=1989, fuente="JPSP"
             ),
         ],
+    )
+
+
+def _revista_demo() -> Revista:
+    return Revista(
+        nombre="Acta Colombiana de Psicologia",
+        issn_electronico="0123-9155",
+        institucion_editora="Universidad Catolica de Colombia",
+        licencia="CC-BY-4.0",
     )
 
 
@@ -55,7 +66,7 @@ def test_pipeline_completo_produce_jats_enriquecido(tmp_path: Path) -> None:
 
     qmd = construir_qmd(articulo, "## Introduccion\n\nTexto de prueba.\n", ruta_bib=ruta_bib.name)
     jats_borrador = renderizar_jats(qmd, ruta_bib=ruta_bib)
-    jats_final = enriquecer_jats(jats_borrador, articulo, licencia="CC-BY-4.0")
+    jats_final = enriquecer_jats(jats_borrador, articulo, _revista_demo())
 
     # Autor con ORCID: nombre/apellido corregidos (Quarto por si solo parte
     # mal los apellidos compuestos en espaniol).
@@ -73,6 +84,11 @@ def test_pipeline_completo_produce_jats_enriquecido(tmp_path: Path) -> None:
     # Resumen en ingles como trans-abstract.
     assert '<trans-abstract xml:lang="en">' in jats_final
     assert "English abstract for testing." in jats_final
+
+    # journal-meta (ISSN) y article-id DOI: Quarto no los genera solo (no
+    # recibe datos de la revista), se inyectan en el enriquecimiento.
+    assert '<issn pub-type="epub">0123-9155</issn>' in jats_final
+    assert '<article-id pub-id-type="doi">10.14718/acp.2026.29.1.5</article-id>' in jats_final
 
     # El JATS final debe validar contra el XSD real de NISO JATS Archiving 1.2,
     # no solo estar bien formado.

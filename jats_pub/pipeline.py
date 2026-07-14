@@ -27,12 +27,14 @@ from jats_pub.indexadores.doaj import (
     generar_articulo_doaj,
     validar_articulo_doaj,
 )
+from jats_pub.indexadores.redalyc import ResultadoRedalyc, chequear_completitud_redalyc
+from jats_pub.indexadores.scielo import ResultadoScielo, chequear_estilo_scielo
 from jats_pub.metadatos import cargar_metadatos
 from jats_pub.normalizador_word.convertir import docx_a_markdown
 from jats_pub.normalizador_word.limpieza import ReporteLimpieza, limpiar_markdown
 from jats_pub.normalizador_word.secciones import extraer_cuerpo
 
-FORMATOS_VALIDOS = ("jats", "pdf", "pdfa", "html", "crossref", "doaj")
+FORMATOS_VALIDOS = ("jats", "pdf", "pdfa", "html", "crossref", "doaj", "scielo", "redalyc")
 
 
 class FormatoDesconocido(ValueError):
@@ -47,6 +49,8 @@ class ResultadoPipeline:
     validacion_crossref: ResultadoValidacionCrossref | None = None
     validacion_doaj: ResultadoValidacionDoaj | None = None
     validacion_pdfa: ResultadoValidacionPdfa | None = None
+    chequeo_scielo: ResultadoScielo | None = None
+    chequeo_redalyc: ResultadoRedalyc | None = None
 
 
 def procesar_articulo(
@@ -83,7 +87,11 @@ def procesar_articulo(
         ruta_bib.write_text(referencias_a_bibtex(articulo.referencias), encoding="utf-8")
         resultado.salidas["bib"] = ruta_bib
 
-    if "jats" in formatos:
+    # SciELO chequea el JATS canonico: se genera si se pidio "jats" o
+    # "scielo" (sin que "scielo" implique escribir el .xml como salida si el
+    # usuario no lo pidio explicitamente).
+    jats_final: str | None = None
+    if "jats" in formatos or "scielo" in formatos:
         qmd_jats = construir_qmd(
             articulo,
             cuerpo,
@@ -91,13 +99,23 @@ def procesar_articulo(
             formato="jats_archiving",
         )
         jats_borrador = renderizar_jats(qmd_jats, ruta_bib=ruta_bib)
-        jats_final = enriquecer_jats(jats_borrador, articulo, licencia=revista.licencia)
+        jats_final = enriquecer_jats(jats_borrador, articulo, revista)
+
+    if "jats" in formatos:
+        assert jats_final is not None
         resultado.validacion_jats = validar_contra_jats_archiving(
             jats_final, localizar_xsd_jats_archiving()
         )
         ruta_jats = carpeta_salidas / f"{base}.xml"
         ruta_jats.write_text(jats_final, encoding="utf-8")
         resultado.salidas["jats"] = ruta_jats
+
+    if "scielo" in formatos:
+        assert jats_final is not None
+        resultado.chequeo_scielo = chequear_estilo_scielo(jats_final)
+
+    if "redalyc" in formatos:
+        resultado.chequeo_redalyc = chequear_completitud_redalyc(revista, articulo)
 
     if "pdf" in formatos:
         qmd_pdf = construir_qmd(

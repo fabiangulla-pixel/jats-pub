@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <doi_batch xmlns="http://www.crossref.org/schema/5.5.0" version="5.5.0">
   <head>
-    <doi_batch_id>jatspub_20260713153249</doi_batch_id>
-    <timestamp>20260713153249</timestamp>
+    <doi_batch_id>jatspub_20260714020924</doi_batch_id>
+    <timestamp>20260714020924</timestamp>
     <depositor>
       <depositor_name>Universidad Catolica de Colombia</depositor_name>
       <email_address>acta.psicologia@ucatolica.edu.co</email_address>
@@ -47,6 +47,7 @@
                 <institution_name>Universidad Catolica de Colombia</institution_name>
               </institution>
             </affiliations>
+            <ORCID authenticated="false">https://orcid.org/0000-0001-9873-2726</ORCID>
           </person_name>
         </contributors>
         <publication_date media_type="online">
