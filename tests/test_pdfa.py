@@ -5,6 +5,7 @@ import pytest
 from jats_pub.canonico.pdfa import _generar_xmpdata, generar_pdfa, validar_pdfa
 from jats_pub.modelos.articulo import Articulo
 from jats_pub.modelos.autor import Autor
+from tests.conftest import requiere_quarto
 
 
 def _articulo() -> Articulo:
@@ -41,6 +42,7 @@ def test_generar_xmpdata_junta_varios_autores_con_sep() -> None:
 
 @pytest.mark.integration
 @pytest.mark.slow
+@requiere_quarto
 def test_generar_pdfa_produce_pdf_conforme(tmp_path: Path) -> None:
     destino = tmp_path / "articulo_pdfa.pdf"
     ruta = generar_pdfa(_articulo(), "## Introduccion\n\nTexto de prueba.\n", destino)

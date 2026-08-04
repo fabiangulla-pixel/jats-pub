@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from jats_pub.indexadores.scielo import chequear_estilo_scielo
+from tests.conftest import requiere_quarto
 
 JATS_COMPLETO = """<?xml version="1.0" encoding="utf-8"?>
 <article>
@@ -64,6 +65,7 @@ def test_jats_incompleto_falla_criticos_y_lista_recomendaciones() -> None:
 
 @pytest.mark.integration
 @pytest.mark.slow
+@requiere_quarto
 def test_chequeo_scielo_sobre_jats_real_del_pipeline(tmp_path: Path) -> None:
     from jats_pub.pipeline import procesar_articulo
 

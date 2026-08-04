@@ -3,11 +3,13 @@ from pathlib import Path
 import pytest
 
 from jats_pub.normalizador_word.convertir import ConversionFallida, docx_a_markdown
+from tests.conftest import requiere_quarto
 
 MUESTRA = Path(__file__).resolve().parent.parent / "samples" / "articulo_demo_acta_psicologia.docx"
 
 
 @pytest.mark.integration
+@requiere_quarto
 def test_docx_a_markdown_convierte_articulo_de_muestra() -> None:
     markdown = docx_a_markdown(MUESTRA)
 

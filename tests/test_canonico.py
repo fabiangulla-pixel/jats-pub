@@ -12,6 +12,7 @@ from jats_pub.modelos.articulo import Articulo, TipoArticulo
 from jats_pub.modelos.autor import Autor
 from jats_pub.modelos.referencia import Referencia
 from jats_pub.modelos.revista import Revista
+from tests.conftest import requiere_quarto
 
 
 def _articulo_demo() -> Articulo:
@@ -59,6 +60,7 @@ def test_construir_qmd_incluye_metadatos_clave() -> None:
 
 @pytest.mark.integration
 @pytest.mark.slow
+@requiere_quarto
 def test_pipeline_completo_produce_jats_enriquecido(tmp_path: Path) -> None:
     articulo = _articulo_demo()
     ruta_bib = tmp_path / "referencias.bib"
@@ -98,6 +100,7 @@ def test_pipeline_completo_produce_jats_enriquecido(tmp_path: Path) -> None:
 
 @pytest.mark.integration
 @pytest.mark.slow
+@requiere_quarto
 def test_renderizar_a_pdf_produce_archivo_valido(tmp_path: Path) -> None:
     articulo = _articulo_demo()
     qmd = construir_qmd(articulo, "## Introduccion\n\nTexto de prueba.\n", formato="pdf")
@@ -113,6 +116,7 @@ def test_renderizar_a_pdf_produce_archivo_valido(tmp_path: Path) -> None:
 
 @pytest.mark.integration
 @pytest.mark.slow
+@requiere_quarto
 def test_renderizar_a_html_produce_archivo_valido(tmp_path: Path) -> None:
     articulo = _articulo_demo()
     qmd = construir_qmd(articulo, "## Introduccion\n\nTexto de prueba.\n", formato="html")

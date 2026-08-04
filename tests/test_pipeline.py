@@ -4,6 +4,7 @@ import pytest
 
 from jats_pub.metadatos import MetadatosInvalidos, cargar_metadatos
 from jats_pub.pipeline import FormatoDesconocido, procesar_articulo
+from tests.conftest import requiere_quarto
 
 RAIZ = Path(__file__).resolve().parent.parent
 MUESTRA_DOCX = RAIZ / "samples" / "articulo_demo_acta_psicologia.docx"
@@ -38,6 +39,7 @@ def test_procesar_articulo_rechaza_formato_desconocido(tmp_path: Path) -> None:
 
 @pytest.mark.integration
 @pytest.mark.slow
+@requiere_quarto
 def test_pipeline_genera_deposito_crossref_valido(tmp_path: Path) -> None:
     resultado = procesar_articulo(
         MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("crossref",)
@@ -52,6 +54,7 @@ def test_pipeline_genera_deposito_crossref_valido(tmp_path: Path) -> None:
 
 @pytest.mark.integration
 @pytest.mark.slow
+@requiere_quarto
 def test_pipeline_genera_pdfa_valido(tmp_path: Path) -> None:
     resultado = procesar_articulo(
         MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("pdfa",)
@@ -64,6 +67,7 @@ def test_pipeline_genera_pdfa_valido(tmp_path: Path) -> None:
 
 
 @pytest.mark.integration
+@requiere_quarto
 def test_pipeline_genera_articulo_doaj_valido(tmp_path: Path) -> None:
     resultado = procesar_articulo(
         MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("doaj",)
@@ -79,6 +83,7 @@ def test_pipeline_genera_articulo_doaj_valido(tmp_path: Path) -> None:
 
 @pytest.mark.integration
 @pytest.mark.slow
+@requiere_quarto
 def test_pipeline_chequeo_scielo_no_escribe_jats_si_no_se_pidio(tmp_path: Path) -> None:
     resultado = procesar_articulo(
         MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("scielo",)
@@ -92,6 +97,7 @@ def test_pipeline_chequeo_scielo_no_escribe_jats_si_no_se_pidio(tmp_path: Path) 
 
 
 @pytest.mark.integration
+@requiere_quarto
 def test_pipeline_chequeo_redalyc(tmp_path: Path) -> None:
     resultado = procesar_articulo(
         MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("redalyc",)
@@ -103,6 +109,7 @@ def test_pipeline_chequeo_redalyc(tmp_path: Path) -> None:
 
 @pytest.mark.integration
 @pytest.mark.slow
+@requiere_quarto
 def test_pipeline_punta_a_punta_con_docx_de_muestra(tmp_path: Path) -> None:
     resultado = procesar_articulo(
         MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("jats", "pdf", "html")
