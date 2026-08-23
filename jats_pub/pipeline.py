@@ -14,6 +14,7 @@ from jats_pub.calidad import ResultadoCalidad, chequear_calidad_texto
 from jats_pub.canonico.bibliografia import referencias_a_bibtex
 from jats_pub.canonico.enriquecer import enriquecer_jats
 from jats_pub.canonico.generar_qmd import construir_qmd
+from jats_pub.canonico.metadatos_html import inyectar_metadatos_scholarly
 from jats_pub.canonico.pdfa import ResultadoValidacionPdfa, generar_pdfa, validar_pdfa
 from jats_pub.canonico.render import renderizar_a_archivo, renderizar_jats
 from jats_pub.canonico.validar import ResultadoValidacion, validar_contra_jats_archiving
@@ -156,9 +157,14 @@ def procesar_articulo(
         qmd_html = construir_qmd(
             articulo, cuerpo, ruta_bib=ruta_bib.name if ruta_bib else None, formato="html"
         )
-        resultado.salidas["html"] = renderizar_a_archivo(
+        ruta_html = renderizar_a_archivo(
             qmd_html, "html", carpeta_salidas / f"{base}.html", ruta_bib=ruta_bib
         )
+        html_con_metadatos = inyectar_metadatos_scholarly(
+            ruta_html.read_text(encoding="utf-8"), articulo, revista
+        )
+        ruta_html.write_text(html_con_metadatos, encoding="utf-8")
+        resultado.salidas["html"] = ruta_html
 
     if "epub" in formatos:
         qmd_epub = construir_qmd(

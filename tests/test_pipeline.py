@@ -162,5 +162,11 @@ def test_pipeline_punta_a_punta_con_docx_de_muestra(tmp_path: Path) -> None:
     html = resultado.salidas["html"].read_text(encoding="utf-8")
     assert "Bienestar psicologico" in html
 
+    # Metadatos scholarly (Highwire/Dublin Core/JSON-LD) inyectados para
+    # indexacion en Google Scholar y agregadores academicos.
+    assert 'name="citation_title"' in html
+    assert 'name="DC.title"' in html
+    assert '"@type": "ScholarlyArticle"' in html
+
     # Hubo limpieza reportada (auditable).
     assert resultado.reporte_limpieza is not None
