@@ -21,6 +21,8 @@ articulo:
   numero: "1"
   primera_pagina: "45"
   ultima_pagina: "62"
+  fecha_recepcion: 2026-03-10
+  fecha_aceptacion: 2026-06-01
   autores:
     - nombre: Maria Fernanda
       apellido: Rojas Delgado

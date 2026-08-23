@@ -36,6 +36,8 @@ class Articulo(BaseModel):
     numero: str | None = None
     primera_pagina: str | None = None
     ultima_pagina: str | None = None
+    fecha_recepcion: datetime.date | None = None
+    fecha_aceptacion: datetime.date | None = None
     referencias: list[Referencia] = []
 
     @property

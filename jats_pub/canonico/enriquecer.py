@@ -15,6 +15,9 @@ bien o no mapea en absoluto:
   YAML (solo del articulo), asi que nunca escribe ISSN ni el DOI del articulo
   — un vacio real que rompe indexacion, no solo un detalle de SciELO. Se
   inyectan aqui desde Revista/Articulo.
+- <history>: Quarto no tiene forma de expresar fecha de recepcion/aceptacion;
+  se arma desde Articulo.fecha_recepcion/fecha_aceptacion. SciELO lo pide
+  (chequeo "historia_recepcion_aceptacion" en indexadores/scielo.py).
 """
 
 from lxml import etree
@@ -95,6 +98,41 @@ def _fijar_article_type(raiz: etree._Element, articulo: Articulo) -> None:
     raiz.set("article-type", articulo.tipo_articulo.value)
 
 
+def _agregar_fecha_history(historia: etree._Element, tipo: str, fecha) -> None:
+    date_el = etree.SubElement(historia, "date", **{"date-type": tipo})
+    etree.SubElement(date_el, "day").text = f"{fecha.day:02d}"
+    etree.SubElement(date_el, "month").text = f"{fecha.month:02d}"
+    etree.SubElement(date_el, "year").text = str(fecha.year)
+
+
+def _agregar_history(raiz: etree._Element, articulo: Articulo) -> None:
+    if not articulo.fecha_recepcion and not articulo.fecha_aceptacion:
+        return
+    article_meta = raiz.find(".//article-meta")
+    if article_meta is None:
+        return
+    if article_meta.find("history") is not None:
+        return
+
+    historia = etree.Element("history")
+    if articulo.fecha_recepcion:
+        _agregar_fecha_history(historia, "received", articulo.fecha_recepcion)
+    if articulo.fecha_aceptacion:
+        _agregar_fecha_history(historia, "accepted", articulo.fecha_aceptacion)
+
+    # Orden exigido por el modelo de contenido de JATS: ... history?,
+    # pub-history?, permissions?, self-uri*, ..., abstract* ... Insertarlo
+    # antes de permissions/abstract (lo que exista primero) o al final.
+    permissions = article_meta.find("permissions")
+    abstract_es = article_meta.find("abstract")
+    if permissions is not None:
+        permissions.addprevious(historia)
+    elif abstract_es is not None:
+        abstract_es.addprevious(historia)
+    else:
+        article_meta.append(historia)
+
+
 def _agregar_permisos(raiz: etree._Element, licencia: str) -> None:
     article_meta = raiz.find(".//article-meta")
     if article_meta is None:
@@ -169,6 +207,7 @@ def enriquecer_jats(jats_xml: str, articulo: Articulo, revista: Revista) -> str:
     _agregar_article_id_doi(raiz, articulo)
     _corregir_nombres_autores(raiz, articulo)
     _fijar_article_type(raiz, articulo)
+    _agregar_history(raiz, articulo)
     _agregar_permisos(raiz, revista.licencia)
     _agregar_trans_abstract(raiz, articulo)
 

@@ -1,6 +1,8 @@
+import datetime
 from pathlib import Path
 
 import pytest
+from lxml import etree
 
 from jats_pub.canonico.bibliografia import referencias_a_bibtex
 from jats_pub.canonico.enriquecer import enriquecer_jats
@@ -13,6 +15,21 @@ from jats_pub.modelos.autor import Autor
 from jats_pub.modelos.referencia import Referencia
 from jats_pub.modelos.revista import Revista
 from tests.conftest import requiere_quarto
+
+JATS_BASE = """<?xml version="1.0" encoding="utf-8"?>
+<article article-type="other">
+<front>
+<article-meta>
+<contrib-group>
+<contrib contrib-type="author">
+<name><surname>Delgado</surname><given-names>Maria</given-names></name>
+</contrib>
+</contrib-group>
+<abstract><p>Resumen.</p></abstract>
+</article-meta>
+</front>
+</article>
+"""
 
 
 def _articulo_demo() -> Articulo:
@@ -48,6 +65,41 @@ def test_referencias_a_bibtex_genera_entrada_valida() -> None:
     bib = referencias_a_bibtex(_articulo_demo().referencias)
     assert "@article{Ryff1989" in bib
     assert "title = {Happiness is everything}" in bib
+
+
+def test_enriquecer_jats_agrega_history_con_fechas_recepcion_y_aceptacion() -> None:
+    articulo = _articulo_demo()
+    articulo.fecha_recepcion = datetime.date(2026, 3, 10)
+    articulo.fecha_aceptacion = datetime.date(2026, 6, 1)
+
+    jats_final = enriquecer_jats(JATS_BASE, articulo, _revista_demo())
+
+    raiz = etree.fromstring(jats_final.encode("utf-8"))
+    historia = raiz.find(".//history")
+    assert historia is not None
+
+    recibido = historia.find("date[@date-type='received']")
+    assert recibido is not None
+    assert recibido.findtext("day") == "10"
+    assert recibido.findtext("month") == "03"
+    assert recibido.findtext("year") == "2026"
+
+    aceptado = historia.find("date[@date-type='accepted']")
+    assert aceptado is not None
+    assert aceptado.findtext("year") == "2026"
+    assert aceptado.findtext("month") == "06"
+
+    # history debe quedar antes que permissions/abstract, segun el modelo JATS.
+    article_meta = raiz.find(".//article-meta")
+    orden = [child.tag for child in article_meta]
+    assert orden.index("history") < orden.index("permissions")
+    assert orden.index("history") < orden.index("abstract")
+
+
+def test_enriquecer_jats_sin_fechas_no_agrega_history() -> None:
+    jats_final = enriquecer_jats(JATS_BASE, _articulo_demo(), _revista_demo())
+    raiz = etree.fromstring(jats_final.encode("utf-8"))
+    assert raiz.find(".//history") is None
 
 
 def test_construir_qmd_incluye_metadatos_clave() -> None:
