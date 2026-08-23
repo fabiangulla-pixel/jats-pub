@@ -1,0 +1,138 @@
+"""Ventana principal de jats-pub: cargar docx+metadatos, elegir formatos de
+salida, correr el pipeline y ver el mismo reporte de validaciones que la CLI
+(jats_pub.reporte, para no duplicar la logica de que cuenta como fallo).
+
+Mientras no exista un formulario de metadatos (fase posterior, ver
+project_jats_pub en memoria), el YAML sigue siendo la via de captura: esta
+ventana es el reemplazo directo de invocar `jats-pub procesar` a mano.
+"""
+
+from pathlib import Path
+
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QFileDialog,
+    QGridLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QMessageBox,
+    QPlainTextEdit,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+from jats_pub.gui.logica import formatos_seleccionados, validar_entradas
+from jats_pub.gui.worker import PipelineWorker
+from jats_pub.pipeline import FORMATOS_VALIDOS, ResultadoPipeline
+from jats_pub.reporte import hubo_fallo, lineas_reporte
+
+_FORMATOS_POR_DEFECTO = {"jats", "pdf", "html"}
+
+
+def _fila_archivo(etiqueta: str, filtro: str, on_examinar) -> tuple[QWidget, QLineEdit]:
+    fila = QWidget()
+    layout = QHBoxLayout(fila)
+    layout.setContentsMargins(0, 0, 0, 0)
+    campo = QLineEdit()
+    boton = QPushButton("Examinar...")
+    boton.clicked.connect(lambda: on_examinar(campo, filtro))
+    layout.addWidget(QLabel(etiqueta))
+    layout.addWidget(campo, stretch=1)
+    layout.addWidget(boton)
+    return fila, campo
+
+
+class MainWindow(QMainWindow):
+    def __init__(self) -> None:
+        super().__init__()
+        self.setWindowTitle("jats-pub")
+        self.resize(720, 560)
+
+        self._worker: PipelineWorker | None = None
+        self._checks: dict[str, QCheckBox] = {}
+
+        central = QWidget()
+        self.setCentralWidget(central)
+        layout = QVBoxLayout(central)
+
+        fila_docx, self.campo_docx = _fila_archivo(
+            "Articulo (.docx):", "Word (*.docx)", self._examinar_archivo
+        )
+        fila_metadatos, self.campo_metadatos = _fila_archivo(
+            "Metadatos (.yaml):", "YAML (*.yaml *.yml)", self._examinar_archivo
+        )
+        fila_salidas, self.campo_salidas = _fila_archivo(
+            "Carpeta de salidas:", "", self._examinar_carpeta
+        )
+        self.campo_salidas.setText("salidas")
+        layout.addWidget(fila_docx)
+        layout.addWidget(fila_metadatos)
+        layout.addWidget(fila_salidas)
+
+        grupo_formatos = QGroupBox("Formatos a generar")
+        cuadricula = QGridLayout(grupo_formatos)
+        for i, formato in enumerate(FORMATOS_VALIDOS):
+            check = QCheckBox(formato)
+            check.setChecked(formato in _FORMATOS_POR_DEFECTO)
+            self._checks[formato] = check
+            cuadricula.addWidget(check, i // 3, i % 3)
+        layout.addWidget(grupo_formatos)
+
+        self.boton_procesar = QPushButton("Procesar")
+        self.boton_procesar.clicked.connect(self._procesar)
+        layout.addWidget(self.boton_procesar)
+
+        self.registro = QPlainTextEdit()
+        self.registro.setReadOnly(True)
+        layout.addWidget(self.registro, stretch=1)
+
+    def _examinar_archivo(self, campo: QLineEdit, filtro: str) -> None:
+        ruta, _ = QFileDialog.getOpenFileName(self, "Seleccionar archivo", "", filtro or "*")
+        if ruta:
+            campo.setText(ruta)
+
+    def _examinar_carpeta(self, campo: QLineEdit, _filtro: str) -> None:
+        ruta = QFileDialog.getExistingDirectory(self, "Seleccionar carpeta")
+        if ruta:
+            campo.setText(ruta)
+
+    def _formatos_marcados(self) -> dict[str, bool]:
+        return {formato: check.isChecked() for formato, check in self._checks.items()}
+
+    def _procesar(self) -> None:
+        docx = self.campo_docx.text()
+        metadatos = self.campo_metadatos.text()
+
+        error = validar_entradas(docx, metadatos)
+        if error is not None:
+            QMessageBox.warning(self, "jats-pub", error)
+            return
+
+        formatos = formatos_seleccionados(self._formatos_marcados())
+        if not formatos:
+            QMessageBox.warning(self, "jats-pub", "Selecciona al menos un formato de salida.")
+            return
+
+        salidas = Path(self.campo_salidas.text() or "salidas")
+        self.registro.clear()
+        self.registro.appendPlainText(f"Procesando {Path(docx).name}...")
+        self.boton_procesar.setEnabled(False)
+
+        self._worker = PipelineWorker(Path(docx), Path(metadatos), salidas, formatos)
+        self._worker.terminado.connect(self._on_terminado)
+        self._worker.fallo.connect(self._on_fallo)
+        self._worker.finished.connect(lambda: self.boton_procesar.setEnabled(True))
+        self._worker.start()
+
+    def _on_terminado(self, resultado: ResultadoPipeline) -> None:
+        for linea in lineas_reporte(resultado):
+            self.registro.appendPlainText(linea)
+        estado = "con problemas bloqueantes" if hubo_fallo(resultado) else "sin problemas"
+        self.registro.appendPlainText(f"\nProceso terminado, {estado}.")
+
+    def _on_fallo(self, mensaje: str) -> None:
+        self.registro.appendPlainText(f"[error] {mensaje}")

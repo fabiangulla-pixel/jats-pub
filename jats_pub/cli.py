@@ -50,80 +50,27 @@ def procesar(
 ) -> None:
     """Pipeline completo: docx+metadatos -> JATS/PDF/PDFA/HTML/EPUB/CrossRef/DOAJ/SciELO/Redalyc."""
     from jats_pub.pipeline import procesar_articulo
+    from jats_pub.reporte import hubo_fallo, lineas_reporte
 
     tupla_formatos = tuple(f.strip() for f in formatos.split(",") if f.strip())
     resultado = procesar_articulo(docx, metadatos, salidas, formatos=tupla_formatos)
 
-    if resultado.reporte_limpieza is not None:
-        typer.echo(f"[limpieza] {resultado.reporte_limpieza.total_cambios} cambios aplicados")
-    for formato, ruta in resultado.salidas.items():
-        typer.echo(f"[salida] {formato}: {ruta}")
-
-    fallo = False
-    if resultado.validacion_jats is not None:
-        if resultado.validacion_jats.valido:
-            typer.echo("[jats] VALIDO contra NISO JATS Archiving 1.2")
-        else:
-            fallo = True
-            typer.echo("[jats] INVALIDO:")
-            for error in resultado.validacion_jats.errores:
-                typer.echo(f"  - {error}")
-    if resultado.validacion_crossref is not None:
-        if resultado.validacion_crossref.valido:
-            typer.echo("[crossref] VALIDO contra el esquema oficial CrossRef 5.5.0")
-        else:
-            fallo = True
-            typer.echo("[crossref] INVALIDO:")
-            for error in resultado.validacion_crossref.errores:
-                typer.echo(f"  - {error}")
-    if resultado.validacion_doaj is not None:
-        if resultado.validacion_doaj.valido:
-            typer.echo("[doaj] VALIDO segun las reglas de la API de DOAJ")
-        else:
-            fallo = True
-            typer.echo("[doaj] INVALIDO (DOAJ lo rechazaria):")
-            for error in resultado.validacion_doaj.errores:
-                typer.echo(f"  - {error}")
-        for advertencia in resultado.validacion_doaj.advertencias:
-            typer.echo(f"  [doaj:advertencia] {advertencia}")
-    if resultado.validacion_pdfa is not None:
-        if resultado.validacion_pdfa.valido:
-            typer.echo("[pdfa] VALIDO PDF/A-2b (veraPDF)")
-        else:
-            fallo = True
-            typer.echo(f"[pdfa] INVALIDO:\n  {resultado.validacion_pdfa.detalle}")
-    if resultado.chequeo_scielo is not None:
-        if resultado.chequeo_scielo.valido:
-            typer.echo("[scielo] cumple las reglas de estilo criticas de SPS")
-        else:
-            fallo = True
-            typer.echo("[scielo] NO cumple reglas criticas de estilo SPS:")
-            for chequeo in resultado.chequeo_scielo.chequeos:
-                if chequeo.critico and not chequeo.cumple:
-                    typer.echo(f"  - {chequeo.regla}: {chequeo.detalle}")
-        for chequeo in resultado.chequeo_scielo.recomendaciones_pendientes:
-            typer.echo(f"  [scielo:recomendado] {chequeo.regla}: {chequeo.detalle}")
-    if resultado.chequeo_redalyc is not None:
-        if resultado.chequeo_redalyc.completo:
-            typer.echo("[redalyc] metadatos completos segun guias de autor publicas")
-        else:
-            typer.echo("[redalyc] metadatos incompletos (no bloqueante, sin esquema oficial):")
-            for chequeo in resultado.chequeo_redalyc.faltantes:
-                typer.echo(f"  - {chequeo.campo}: {chequeo.detalle}")
-    if resultado.chequeo_calidad is not None:
-        if resultado.chequeo_calidad.sin_problemas:
-            typer.echo("[calidad] sin problemas de comillas ni repeticiones cercanas")
-        else:
-            typer.echo("[calidad] problemas detectados (no bloqueante):")
-            for problema in resultado.chequeo_calidad.problemas_comillas:
-                typer.echo(f"  - comillas {problema.tipo}: {problema.detalle}")
-            for rep in resultado.chequeo_calidad.repeticiones_cercanas:
-                typer.echo(
-                    f"  - repeticion '{rep.palabra}' a {rep.distancia} caracteres "
-                    f"(posiciones {rep.posicion_primera} y {rep.posicion_segunda})"
-                )
-    if fallo:
+    for linea in lineas_reporte(resultado):
+        typer.echo(linea)
+    if hubo_fallo(resultado):
         raise typer.Exit(code=1)
+
+
+@app.command()
+def gui() -> None:
+    """Lanza la interfaz grafica (requiere el extra opcional: pip install jats-pub[gui])."""
+    try:
+        from jats_pub.gui.app import main as lanzar_gui
+    except ImportError as error:
+        typer.echo(f"[error] Falta PySide6: instala con 'pip install jats-pub[gui]' ({error})")
+        raise typer.Exit(code=1) from error
+
+    raise typer.Exit(code=lanzar_gui())
 
 
 @app.command("procesar-numero")
