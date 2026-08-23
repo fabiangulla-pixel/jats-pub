@@ -49,6 +49,27 @@ def test_procesar_sin_docx_muestra_advertencia_y_no_lanza_worker(
     assert ventana._worker is None
 
 
+def test_guardar_desde_formulario_llena_campo_metadatos_y_cambia_de_pestania(
+    qapp: QApplication, tmp_path
+) -> None:
+    from pathlib import Path
+
+    ventana = MainWindow()
+    ruta = tmp_path / "metadatos.yaml"
+
+    ventana.formulario_metadatos.r_nombre.setText("Revista X")
+    ventana.formulario_metadatos.r_institucion_editora.setText("Universidad X")
+    ventana.formulario_metadatos.a_titulo.setText("Articulo X")
+    ventana.formulario_metadatos.a_resumen_es.setPlainText("Resumen.")
+
+    ventana._usar_metadatos_del_formulario(ruta)
+    assert ventana.campo_metadatos.text() == str(ruta)
+    assert ventana._pestanias.currentIndex() == 1
+
+    ventana.formulario_metadatos.guardar_metadatos(ruta)
+    assert Path(ruta).exists()
+
+
 def test_procesar_sin_formatos_marcados_muestra_advertencia(
     qapp: QApplication, monkeypatch: pytest.MonkeyPatch, tmp_path
 ) -> None:

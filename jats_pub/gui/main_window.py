@@ -1,10 +1,11 @@
-"""Ventana principal de jats-pub: cargar docx+metadatos, elegir formatos de
-salida, correr el pipeline y ver el mismo reporte de validaciones que la CLI
-(jats_pub.reporte, para no duplicar la logica de que cuenta como fallo).
+"""Ventana principal de jats-pub: pestania "Metadatos" (formulario real,
+sin tocar YAML a mano) y pestania "Procesar" (elegir formatos de salida,
+correr el pipeline y ver el mismo reporte de validaciones que la CLI via
+jats_pub.reporte, para no duplicar la logica de que cuenta como fallo).
 
-Mientras no exista un formulario de metadatos (fase posterior, ver
-project_jats_pub en memoria), el YAML sigue siendo la via de captura: esta
-ventana es el reemplazo directo de invocar `jats-pub procesar` a mano.
+El YAML sigue siendo el formato de interchange (el formulario lo lee/escribe
+con los mismos modelos pydantic que metadatos.py), asi que se puede seguir
+editando a mano o generando por script sin perder compatibilidad.
 """
 
 from pathlib import Path
@@ -21,10 +22,12 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPlainTextEdit,
     QPushButton,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
 
+from jats_pub.gui.formulario_metadatos import MetadatosFormWidget
 from jats_pub.gui.logica import formatos_seleccionados, validar_entradas
 from jats_pub.gui.worker import PipelineWorker
 from jats_pub.pipeline import FORMATOS_VALIDOS, ResultadoPipeline
@@ -55,9 +58,17 @@ class MainWindow(QMainWindow):
         self._worker: PipelineWorker | None = None
         self._checks: dict[str, QCheckBox] = {}
 
-        central = QWidget()
-        self.setCentralWidget(central)
-        layout = QVBoxLayout(central)
+        pestanias = QTabWidget()
+        self.setCentralWidget(pestanias)
+
+        self.formulario_metadatos = MetadatosFormWidget()
+        self.formulario_metadatos.metadatos_guardados.connect(self._usar_metadatos_del_formulario)
+        pestanias.addTab(self.formulario_metadatos, "Metadatos")
+
+        pestania_procesar = QWidget()
+        pestanias.addTab(pestania_procesar, "Procesar")
+        self._pestanias = pestanias
+        layout = QVBoxLayout(pestania_procesar)
 
         fila_docx, self.campo_docx = _fila_archivo(
             "Articulo (.docx):", "Word (*.docx)", self._examinar_archivo
@@ -89,6 +100,10 @@ class MainWindow(QMainWindow):
         self.registro = QPlainTextEdit()
         self.registro.setReadOnly(True)
         layout.addWidget(self.registro, stretch=1)
+
+    def _usar_metadatos_del_formulario(self, ruta: Path) -> None:
+        self.campo_metadatos.setText(str(ruta))
+        self._pestanias.setCurrentIndex(1)
 
     def _examinar_archivo(self, campo: QLineEdit, filtro: str) -> None:
         ruta, _ = QFileDialog.getOpenFileName(self, "Seleccionar archivo", "", filtro or "*")
