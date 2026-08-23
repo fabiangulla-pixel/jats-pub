@@ -85,8 +85,12 @@ pip install -e .[gui]
 jats-pub gui
 ```
 
-Ventana con selectores de `.docx`/metadatos/salidas, checkboxes de formato y
-el mismo reporte de validaciones que la CLI. El pipeline corre en un hilo
+Dos pestañas: **Metadatos**, un formulario real de revista/artículo/autores/
+referencias (sin tocar YAML a mano, aunque el archivo resultante se puede
+seguir editando a mano si se quiere — es el mismo formato de siempre) con
+"Guardar y usar en Procesar" para pasar directo a la segunda pestaña; y
+**Procesar**, con selectores de `.docx`/salidas, checkboxes de formato y el
+mismo reporte de validaciones que la CLI. El pipeline corre en un hilo
 aparte para no congelar la interfaz.
 
 Otros comandos: `jats-pub version`, `jats-pub doctor`.
@@ -110,7 +114,9 @@ jats_pub/
 │   └── validar.py        validacion contra los esquemas oficiales
 ├── indexadores/          crossref.py, doaj.py, scielo.py, redalyc.py
 ├── calidad/               comillas y repeticiones (estilo.py) + cruce con CrossRef (referencias_crossref.py)
-├── gui/                  ventana PySide6 (main_window.py, worker.py, logica.py, app.py)
+├── gui/                  ventana PySide6: pestanias Metadatos (formulario_metadatos.py,
+│                         dialogos.py, formulario_logica.py) y Procesar (main_window.py,
+│                         worker.py, logica.py, app.py)
 ├── modelos/              articulo, autor, referencia, revista (pydantic)
 ├── metadatos.py          lectura del .yaml de entrada
 ├── db.py                 registro local de lo procesado
