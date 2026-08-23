@@ -126,6 +126,44 @@ def procesar(
         raise typer.Exit(code=1)
 
 
+@app.command("procesar-numero")
+def procesar_numero_cmd(
+    carpeta: Path = typer.Argument(..., help="Carpeta con pares <articulo>.docx + .yaml"),
+    salidas: Path = typer.Option(Path("salidas"), "--salidas", "-s", help="Carpeta de salidas"),
+    formatos: str = typer.Option(
+        "jats,pdf,html",
+        "--formatos",
+        "-f",
+        help="ej: jats,pdf,pdfa,html,epub,crossref,doaj,scielo,redalyc,calidad",
+    ),
+    detener_en_primer_error: bool = typer.Option(
+        False, "--detener-en-primer-error", help="No seguir con el resto del numero si uno falla"
+    ),
+) -> None:
+    """Procesa un numero completo de revista: cada .docx de la carpeta con su
+    .yaml emparejado, dejando las salidas de cada articulo en su propia
+    subcarpeta.
+    """
+    from jats_pub.lote import procesar_numero
+
+    tupla_formatos = tuple(f.strip() for f in formatos.split(",") if f.strip())
+    resultado = procesar_numero(
+        carpeta, salidas, formatos=tupla_formatos, continuar_si_falla=not detener_en_primer_error
+    )
+
+    for articulo in resultado.articulos:
+        if articulo.ok:
+            typer.echo(f"[ok] {articulo.docx.name}")
+        else:
+            typer.echo(f"[fallo] {articulo.docx.name}: {articulo.error}")
+
+    typer.echo(
+        f"\n{len(resultado.exitosos)}/{len(resultado.articulos)} articulos procesados sin error"
+    )
+    if not resultado.todo_exitoso:
+        raise typer.Exit(code=1)
+
+
 @app.command("verificar-refs")
 def verificar_refs(
     metadatos: Path = typer.Argument(..., help="YAML de revista+articulo"),
