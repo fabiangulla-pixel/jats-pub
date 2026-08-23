@@ -10,6 +10,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from jats_pub.calidad import ResultadoCalidad, chequear_calidad_texto
 from jats_pub.canonico.bibliografia import referencias_a_bibtex
 from jats_pub.canonico.enriquecer import enriquecer_jats
 from jats_pub.canonico.generar_qmd import construir_qmd
@@ -34,7 +35,18 @@ from jats_pub.normalizador_word.convertir import docx_a_markdown
 from jats_pub.normalizador_word.limpieza import ReporteLimpieza, limpiar_markdown
 from jats_pub.normalizador_word.secciones import extraer_cuerpo
 
-FORMATOS_VALIDOS = ("jats", "pdf", "pdfa", "html", "crossref", "doaj", "scielo", "redalyc")
+FORMATOS_VALIDOS = (
+    "jats",
+    "pdf",
+    "pdfa",
+    "html",
+    "epub",
+    "crossref",
+    "doaj",
+    "scielo",
+    "redalyc",
+    "calidad",
+)
 
 
 class FormatoDesconocido(ValueError):
@@ -51,6 +63,7 @@ class ResultadoPipeline:
     validacion_pdfa: ResultadoValidacionPdfa | None = None
     chequeo_scielo: ResultadoScielo | None = None
     chequeo_redalyc: ResultadoRedalyc | None = None
+    chequeo_calidad: ResultadoCalidad | None = None
 
 
 def procesar_articulo(
@@ -117,6 +130,9 @@ def procesar_articulo(
     if "redalyc" in formatos:
         resultado.chequeo_redalyc = chequear_completitud_redalyc(revista, articulo)
 
+    if "calidad" in formatos:
+        resultado.chequeo_calidad = chequear_calidad_texto(cuerpo)
+
     if "pdf" in formatos:
         qmd_pdf = construir_qmd(
             articulo, cuerpo, ruta_bib=ruta_bib.name if ruta_bib else None, formato="pdf"
@@ -142,6 +158,14 @@ def procesar_articulo(
         )
         resultado.salidas["html"] = renderizar_a_archivo(
             qmd_html, "html", carpeta_salidas / f"{base}.html", ruta_bib=ruta_bib
+        )
+
+    if "epub" in formatos:
+        qmd_epub = construir_qmd(
+            articulo, cuerpo, ruta_bib=ruta_bib.name if ruta_bib else None, formato="epub"
+        )
+        resultado.salidas["epub"] = renderizar_a_archivo(
+            qmd_epub, "epub", carpeta_salidas / f"{base}.epub", ruta_bib=ruta_bib
         )
 
     if "crossref" in formatos:

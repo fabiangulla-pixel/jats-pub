@@ -45,10 +45,10 @@ def procesar(
         "jats,pdf,html",
         "--formatos",
         "-f",
-        help="ej: jats,pdf,pdfa,html,crossref,doaj,scielo,redalyc",
+        help="ej: jats,pdf,pdfa,html,epub,crossref,doaj,scielo,redalyc,calidad",
     ),
 ) -> None:
-    """Pipeline completo: docx+metadatos -> JATS/PDF/PDFA/HTML/CrossRef/DOAJ/SciELO/Redalyc."""
+    """Pipeline completo: docx+metadatos -> JATS/PDF/PDFA/HTML/EPUB/CrossRef/DOAJ/SciELO/Redalyc."""
     from jats_pub.pipeline import procesar_articulo
 
     tupla_formatos = tuple(f.strip() for f in formatos.split(",") if f.strip())
@@ -110,6 +110,52 @@ def procesar(
             typer.echo("[redalyc] metadatos incompletos (no bloqueante, sin esquema oficial):")
             for chequeo in resultado.chequeo_redalyc.faltantes:
                 typer.echo(f"  - {chequeo.campo}: {chequeo.detalle}")
+    if resultado.chequeo_calidad is not None:
+        if resultado.chequeo_calidad.sin_problemas:
+            typer.echo("[calidad] sin problemas de comillas ni repeticiones cercanas")
+        else:
+            typer.echo("[calidad] problemas detectados (no bloqueante):")
+            for problema in resultado.chequeo_calidad.problemas_comillas:
+                typer.echo(f"  - comillas {problema.tipo}: {problema.detalle}")
+            for rep in resultado.chequeo_calidad.repeticiones_cercanas:
+                typer.echo(
+                    f"  - repeticion '{rep.palabra}' a {rep.distancia} caracteres "
+                    f"(posiciones {rep.posicion_primera} y {rep.posicion_segunda})"
+                )
+    if fallo:
+        raise typer.Exit(code=1)
+
+
+@app.command("verificar-refs")
+def verificar_refs(
+    metadatos: Path = typer.Argument(..., help="YAML de revista+articulo"),
+) -> None:
+    """Cruza las referencias con DOI contra el registro real en CrossRef (requiere red)."""
+    from jats_pub.calidad.referencias_crossref import (
+        ErrorConsultaCrossref,
+        cruzar_referencias_con_crossref,
+    )
+    from jats_pub.metadatos import cargar_metadatos
+
+    _revista, articulo = cargar_metadatos(metadatos)
+    con_doi = [r for r in articulo.referencias if r.doi]
+    if not con_doi:
+        typer.echo("Ninguna referencia declara DOI: nada que cruzar contra CrossRef.")
+        return
+
+    try:
+        cruces = cruzar_referencias_con_crossref(con_doi)
+    except ErrorConsultaCrossref as error:
+        typer.echo(f"[error] {error}")
+        raise typer.Exit(code=2) from error
+
+    fallo = False
+    for cruce in cruces:
+        if not cruce.encontrada or cruce.anio_coincide is False or not cruce.titulo_coincide:
+            fallo = True
+            typer.echo(f"[refs] {cruce.doi}: {cruce.detalle}")
+        else:
+            typer.echo(f"[refs] {cruce.doi}: OK")
     if fallo:
         raise typer.Exit(code=1)
 

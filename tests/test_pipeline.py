@@ -98,6 +98,30 @@ def test_pipeline_chequeo_scielo_no_escribe_jats_si_no_se_pidio(tmp_path: Path) 
 
 @pytest.mark.integration
 @requiere_quarto
+def test_pipeline_chequeo_calidad(tmp_path: Path) -> None:
+    resultado = procesar_articulo(
+        MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("calidad",)
+    )
+
+    assert "jats" not in resultado.salidas  # no se pidio como salida explicita
+    assert resultado.chequeo_calidad is not None
+
+
+@pytest.mark.integration
+@pytest.mark.slow
+@requiere_quarto
+def test_pipeline_genera_epub(tmp_path: Path) -> None:
+    resultado = procesar_articulo(
+        MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("epub",)
+    )
+
+    assert "epub" in resultado.salidas
+    contenido = resultado.salidas["epub"].read_bytes()
+    assert contenido[:2] == b"PK"  # EPUB es un ZIP
+
+
+@pytest.mark.integration
+@requiere_quarto
 def test_pipeline_chequeo_redalyc(tmp_path: Path) -> None:
     resultado = procesar_articulo(
         MUESTRA_DOCX, MUESTRA_YAML, tmp_path / "salidas", formatos=("redalyc",)
