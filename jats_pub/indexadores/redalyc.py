@@ -58,6 +58,11 @@ def chequear_completitud_redalyc(revista: Revista, articulo: Articulo) -> Result
             all(a.orcid for a in articulo.autores),
             "OK" if all(a.orcid for a in articulo.autores) else "no todos los autores tienen ORCID",
         ),
+        ChequeoRedalyc(
+            "titulo_en",
+            bool(articulo.titulo_en),
+            "OK" if articulo.titulo_en else "Redalyc pide el titulo tambien en ingles",
+        ),
         ChequeoRedalyc("resumen_es", bool(articulo.resumen_es), "OK"),
         ChequeoRedalyc(
             "resumen_en",

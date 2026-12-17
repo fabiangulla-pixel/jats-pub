@@ -129,3 +129,23 @@ def test_metadatos_guardados_signal_emite_ruta(
 
     assert rutas_emitidas == [ruta]
     assert ruta.exists()
+
+
+def test_muestra_completa_sobrevive_cargar_y_guardar_sin_perder_campos(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    # Regresion de integracion: si el formulario no conoce un campo, abrir y
+    # guardar el YAML lo borra en silencio (ROR, CRediT, financiamiento...).
+    raiz = Path(__file__).resolve().parent.parent
+    ruta_muestra = raiz / "samples" / "articulo_demo_metadatos.yaml"
+    revista_original, articulo_original = cargar_metadatos(ruta_muestra)
+
+    formulario = MetadatosFormWidget()
+    formulario.cargar_metadatos(ruta_muestra)
+    assert formulario.lista_financiamiento.count() == 1
+    destino = tmp_path / "copia.yaml"
+    formulario.guardar_metadatos(destino)
+
+    revista, articulo = cargar_metadatos(destino)
+    assert revista == revista_original
+    assert articulo == articulo_original

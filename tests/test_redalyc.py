@@ -19,6 +19,7 @@ def _revista(**extra) -> Revista:
 def _articulo(**extra) -> Articulo:
     datos = {
         "titulo": "Bienestar psicologico y uso de redes sociales",
+        "titulo_en": "Psychological well-being and social media use",
         "autores": [
             Autor(
                 nombre="Maria Fernanda",

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Archiving and Interchange DTD v1.2 20190208//EN" "JATS-archivearticle1.dtd">
+
+<article xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" dtd-version="1.2" article-type="research-article">
+
+<front>
+
+
+<journal-meta><journal-title-group><journal-title>Acta Colombiana de Psicologia</journal-title></journal-title-group><issn pub-type="epub">0123-9155</issn><publisher><publisher-name>Universidad Catolica de Colombia</publisher-name></publisher></journal-meta><article-meta>
+
+
+<article-id pub-id-type="doi">10.14718/acp.2026.29.1.5</article-id><title-group>
+<article-title>Bienestar psicologico y uso de redes sociales en
+estudiantes universitarios: un estudio correlacional</article-title>
+</title-group>
+
+<contrib-group>
+<contrib contrib-type="author">
+<contrib-id contrib-id-type="orcid">0000-0002-1825-0097</contrib-id>
+<name>
+<surname>Rojas Delgado</surname>
+<given-names>Maria Fernanda</given-names>
+</name>
+<string-name>Maria Fernanda Rojas Delgado</string-name>
+
+<xref ref-type="aff" rid="aff-1">a</xref>
+</contrib>
+<contrib contrib-type="author">
+<contrib-id contrib-id-type="orcid">0000-0001-9873-2726</contrib-id>
+<name>
+<surname>Suarez Pena</surname>
+<given-names>Camilo Andres</given-names>
+</name>
+<string-name>Camilo Andres Suarez Pena</string-name>
+
+<xref ref-type="aff" rid="aff-1">a</xref>
+</contrib>
+</contrib-group>
+<aff id="aff-1">
+<institution-wrap>
+<institution>Universidad Catolica de Colombia</institution>
+</institution-wrap>
+
+
+
+
+
+
+
+</aff>
+
+
+
+
+
+
+
+
+
+<history/>
+
+
+<permissions><license xlink:href="https://creativecommons.org/licenses/by/4.0/"><license-p>CC-BY-4.0</license-p></license></permissions><abstract><p>Este estudio examino la relacion entre el bienestar psicologico y el
+tiempo de uso de redes sociales en una muestra de 214 estudiantes
+universitarios de Bogota, Colombia. Se aplico un diseno correlacional
+transversal utilizando la Escala de Bienestar Psicologico de Ryff y un
+cuestionario de habitos de uso de redes sociales. Los resultados
+muestran una correlacion negativa moderada entre el tiempo diario de uso
+y las dimensiones de autoaceptacion y relaciones positivas.</p></abstract>
+<trans-abstract xml:lang="en"><p>This study examined the relationship between psychological well-being and social media use time in a sample of 214 university students in Bogota, Colombia. Results show a moderate negative correlation between daily use time and the self-acceptance and positive relations dimensions.</p></trans-abstract><kwd-group kwd-group-type="author">
+<kwd>bienestar psicologico</kwd>
+<kwd>redes sociales</kwd>
+<kwd>estudiantes universitarios</kwd>
+<kwd>Colombia</kwd>
+</kwd-group>
+
+
+
+
+</article-meta>
+
+</front>
+
+<body>
+<sec id="introduccion">
+  <title>Introduccion</title>
+  <p>El bienestar psicologico en poblacion universitaria ha sido objeto
+  de creciente atencion en la literatura latinoamericana,
+  particularmente en relacion con el uso intensivo de plataformas
+  digitales.</p>
+  <disp-quote>
+    <p><italic>“El bienestar no es la ausencia de malestar, sino el
+    despliegue pleno de las potencialidades humanas en un contexto
+    social dado.” (Ryff, 1989, p. 1071)</italic></p>
+  </disp-quote>
+</sec>
+<sec id="metodo">
+  <title>Metodo</title>
+  <p>Participaron 214 estudiantes (68% mujeres, 32% hombres) de
+  programas de pregrado de la Universidad Catolica de Colombia, con
+  edades entre 18 y 27 anios (M = 21.4, DE = 2.3).</p>
+</sec>
+<sec id="resultados">
+  <title>Resultados</title>
+  <p>La Tabla 1 presenta los estadisticos descriptivos y las
+  correlaciones entre el tiempo de uso de redes sociales y las
+  dimensiones del bienestar psicologico evaluadas.</p>
+  <table-wrap>
+    <table>
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>M (DE)</th>
+          <th>r con tiempo de uso</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Autoaceptacion</td>
+          <td>4.8 (0.9)</td>
+          <td>-0.34**</td>
+        </tr>
+        <tr>
+          <td>Relaciones positivas</td>
+          <td>4.6 (1.1)</td>
+          <td>-0.29**</td>
+        </tr>
+        <tr>
+          <td>Crecimiento personal</td>
+          <td>5.1 (0.8)</td>
+          <td>-0.11</td>
+        </tr>
+      </tbody>
+    </table>
+  </table-wrap>
+  <p>Nota. ** p &lt;.01.</p>
+</sec>
+<sec id="discusion">
+  <title>Discusion</title>
+  <p>Los hallazgos son consistentes con estudios previos en poblacion
+  universitaria latinoamericana que reportan asociaciones negativas
+  entre uso intensivo de redes sociales y bienestar subjetivo.</p>
+</sec>
+<sec id="conclusiones">
+  <title>Conclusiones</title>
+  <p>El uso prolongado de redes sociales se asocia con menores niveles
+  de autoaceptacion y relaciones positivas, lo que sugiere la
+  pertinencia de programas de bienestar universitario centrados en
+  habitos digitales saludables.</p>
+</sec>
+</body>
+
+<back>
+</back>
+
+
+</article>

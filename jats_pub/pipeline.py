@@ -10,6 +10,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from jats_pub.auditor import InformeAuditoria, auditar_bytes, informe_html
 from jats_pub.calidad import ResultadoCalidad, chequear_calidad_texto
 from jats_pub.canonico.bibliografia import referencias_a_bibtex
 from jats_pub.canonico.enriquecer import enriquecer_jats
@@ -47,6 +48,7 @@ FORMATOS_VALIDOS = (
     "scielo",
     "redalyc",
     "calidad",
+    "auditoria",
 )
 
 
@@ -65,6 +67,7 @@ class ResultadoPipeline:
     chequeo_scielo: ResultadoScielo | None = None
     chequeo_redalyc: ResultadoRedalyc | None = None
     chequeo_calidad: ResultadoCalidad | None = None
+    auditoria: InformeAuditoria | None = None
 
 
 def procesar_articulo(
@@ -101,11 +104,11 @@ def procesar_articulo(
         ruta_bib.write_text(referencias_a_bibtex(articulo.referencias), encoding="utf-8")
         resultado.salidas["bib"] = ruta_bib
 
-    # SciELO chequea el JATS canonico: se genera si se pidio "jats" o
-    # "scielo" (sin que "scielo" implique escribir el .xml como salida si el
-    # usuario no lo pidio explicitamente).
+    # SciELO y el auditor revisan el JATS canonico: se genera si se pidio
+    # "jats", "scielo" o "auditoria" (sin que esos dos impliquen escribir el
+    # .xml como salida si el usuario no lo pidio explicitamente).
     jats_final: str | None = None
-    if "jats" in formatos or "scielo" in formatos:
+    if {"jats", "scielo", "auditoria"} & set(formatos):
         qmd_jats = construir_qmd(
             articulo,
             cuerpo,
@@ -127,6 +130,16 @@ def procesar_articulo(
     if "scielo" in formatos:
         assert jats_final is not None
         resultado.chequeo_scielo = chequear_estilo_scielo(jats_final)
+
+    if "auditoria" in formatos:
+        assert jats_final is not None
+        resultado.auditoria = auditar_bytes(jats_final.encode("utf-8"), nombre=f"{base}.xml")
+        ruta_auditoria = carpeta_salidas / f"{base}_auditoria.html"
+        ruta_auditoria.write_text(
+            informe_html([resultado.auditoria], titulo=f"Auditoría JATS: {base}"),
+            encoding="utf-8",
+        )
+        resultado.salidas["auditoria"] = ruta_auditoria
 
     if "redalyc" in formatos:
         resultado.chequeo_redalyc = chequear_completitud_redalyc(revista, articulo)

@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<doi_batch xmlns="http://www.crossref.org/schema/5.5.0" version="5.5.0">
+<doi_batch xmlns="http://www.crossref.org/schema/5.5.0" xmlns:jats="http://www.ncbi.nlm.nih.gov/JATS1" xmlns:fr="http://www.crossref.org/fundref.xsd" xmlns:ai="http://www.crossref.org/AccessIndicators.xsd" version="5.5.0">
   <head>
-    <doi_batch_id>jatspub_20260714020924</doi_batch_id>
-    <timestamp>20260714020924</timestamp>
+    <doi_batch_id>jatspub_20261217160126</doi_batch_id>
+    <timestamp>20261217160126</timestamp>
     <depositor>
       <depositor_name>Universidad Catolica de Colombia</depositor_name>
       <email_address>acta.psicologia@ucatolica.edu.co</email_address>
@@ -13,6 +13,7 @@
     <journal>
       <journal_metadata language="es">
         <full_title>Acta Colombiana de Psicologia</full_title>
+        <abbrev_title>Acta Colomb. Psicol.</abbrev_title>
         <issn media_type="electronic">0123-9155</issn>
       </journal_metadata>
       <journal_issue>
@@ -24,7 +25,7 @@
         </journal_volume>
         <issue>1</issue>
       </journal_issue>
-      <journal_article publication_type="full_text">
+      <journal_article publication_type="full_text" language="es">
         <titles>
           <title>Bienestar psicologico y uso de redes sociales en estudiantes universitarios: un estudio correlacional</title>
         </titles>
@@ -35,6 +36,7 @@
             <affiliations>
               <institution>
                 <institution_name>Universidad Catolica de Colombia</institution_name>
+                <institution_id type="ror">https://ror.org/01scwqh06</institution_id>
               </institution>
             </affiliations>
             <ORCID authenticated="false">https://orcid.org/0000-0002-1825-0097</ORCID>
@@ -45,24 +47,93 @@
             <affiliations>
               <institution>
                 <institution_name>Universidad Catolica de Colombia</institution_name>
+                <institution_id type="ror">https://ror.org/01scwqh06</institution_id>
               </institution>
             </affiliations>
-            <ORCID authenticated="false">https://orcid.org/0000-0001-9873-2726</ORCID>
+            <ORCID authenticated="false">https://orcid.org/0000-0001-9873-2725</ORCID>
           </person_name>
         </contributors>
+        <jats:abstract xml:lang="es">
+          <jats:p>Este estudio examino la relacion entre el bienestar psicologico y el tiempo de uso de redes sociales en una muestra de 214 estudiantes universitarios de Bogota, Colombia. Se aplico un diseno correlacional transversal utilizando la Escala de Bienestar Psicologico de Ryff y un cuestionario de habitos de uso de redes sociales. Los resultados muestran una correlacion negativa moderada entre el tiempo diario de uso y las dimensiones de autoaceptacion y relaciones positivas.</jats:p>
+        </jats:abstract>
+        <jats:abstract xml:lang="en">
+          <jats:p>This study examined the relationship between psychological well-being and social media use time in a sample of 214 university students in Bogota, Colombia. Results show a moderate negative correlation between daily use time and the self-acceptance and positive relations dimensions.</jats:p>
+        </jats:abstract>
         <publication_date media_type="online">
           <month>07</month>
           <day>01</day>
           <year>2026</year>
         </publication_date>
+        <acceptance_date media_type="online">
+          <month>06</month>
+          <day>01</day>
+          <year>2026</year>
+        </acceptance_date>
         <pages>
           <first_page>45</first_page>
           <last_page>62</last_page>
         </pages>
+        <fr:program name="fundref">
+          <fr:assertion name="fundgroup">
+            <fr:assertion name="funder_name">Ministerio de Ciencia, Tecnologia e Innovacion (Minciencias)<fr:assertion name="funder_identifier">https://doi.org/10.13039/100022965</fr:assertion></fr:assertion>
+            <fr:assertion name="award_number">CT-000-2025</fr:assertion>
+          </fr:assertion>
+        </fr:program>
+        <ai:program name="AccessIndicators">
+          <ai:free_to_read/>
+          <ai:license_ref applies_to="vor" start_date="2026-07-01">https://creativecommons.org/licenses/by/4.0/</ai:license_ref>
+        </ai:program>
         <doi_data>
           <doi>10.14718/acp.2026.29.1.5</doi>
           <resource>https://actacolombianapsicologia.ucatolica.edu.co/article/view/demo</resource>
         </doi_data>
+        <citation_list>
+          <citation key="ref-Diener2004" type="journal_article">
+            <journal_title>Psychological Science in the Public Interest</journal_title>
+            <author>Diener, E.</author>
+            <volume>5</volume>
+            <issue>1</issue>
+            <first_page>1</first_page>
+            <cYear>2004</cYear>
+            <doi>10.1111/j.0963-7214.2004.00501001.x</doi>
+            <article_title>Beyond money: Toward an economy of well-being</article_title>
+            <unstructured_citation>Diener, E. and Seligman, M. E. P. (2004). Beyond money: Toward an economy of well-being. Psychological Science in the Public Interest, 5(1), 1-31. https://doi.org/10.1111/j.0963-7214.2004.00501001.x</unstructured_citation>
+          </citation>
+          <citation key="ref-Kross2013" type="journal_article">
+            <issn>1932-6203</issn>
+            <journal_title>PLOS ONE</journal_title>
+            <author>Kross, E.</author>
+            <volume>8</volume>
+            <issue>8</issue>
+            <cYear>2013</cYear>
+            <doi>10.1371/journal.pone.0069841</doi>
+            <article_title>Facebook use predicts declines in subjective well-being in young adults</article_title>
+            <unstructured_citation>Kross, E. and Verduyn, P. and Demiralp, E. (2013). Facebook use predicts declines in subjective well-being in young adults. PLOS ONE, 8(8). https://doi.org/10.1371/journal.pone.0069841</unstructured_citation>
+          </citation>
+          <citation key="ref-Ryff1989" type="journal_article">
+            <issn>0022-3514</issn>
+            <journal_title>Journal of Personality and Social Psychology</journal_title>
+            <author>Ryff, C. D.</author>
+            <volume>57</volume>
+            <issue>6</issue>
+            <first_page>1069</first_page>
+            <cYear>1989</cYear>
+            <doi>10.1037/0022-3514.57.6.1069</doi>
+            <article_title>Happiness is everything, or is it? Explorations on the meaning of psychological well-being</article_title>
+            <unstructured_citation>Ryff, C. D. (1989). Happiness is everything, or is it? Explorations on the meaning of psychological well-being. Journal of Personality and Social Psychology, 57(6), 1069-1081. https://doi.org/10.1037/0022-3514.57.6.1069</unstructured_citation>
+          </citation>
+          <citation key="ref-Twenge2019" type="journal_article">
+            <journal_title>Current Directions in Psychological Science</journal_title>
+            <author>Twenge, J. M.</author>
+            <volume>28</volume>
+            <issue>4</issue>
+            <first_page>372</first_page>
+            <cYear>2019</cYear>
+            <doi>10.1177/0963721419838244</doi>
+            <article_title>More time on technology, less happiness?</article_title>
+            <unstructured_citation>Twenge, J. M. (2019). More time on technology, less happiness?. Current Directions in Psychological Science, 28(4), 372-379. https://doi.org/10.1177/0963721419838244</unstructured_citation>
+          </citation>
+        </citation_list>
       </journal_article>
     </journal>
   </body>

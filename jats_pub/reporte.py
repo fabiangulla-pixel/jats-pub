@@ -4,6 +4,7 @@ en espaniol, listas para imprimir. Vive separado de la CLI para que la GUI
 de formato -- un solo lugar que sabe interpretar cada validacion/chequeo.
 """
 
+from jats_pub.auditor import lineas_informe
 from jats_pub.pipeline import ResultadoPipeline
 
 
@@ -90,13 +91,17 @@ def lineas_reporte(resultado: ResultadoPipeline) -> list[str]:
                 for rep in resultado.chequeo_calidad.repeticiones_cercanas
             ]
 
+    if resultado.auditoria is not None:
+        lineas += lineas_informe(resultado.auditoria, con_remedios=False)
+
     return lineas
 
 
 def hubo_fallo(resultado: ResultadoPipeline) -> bool:
     """Solo las validaciones bloqueantes cuentan como fallo: JATS, CrossRef,
-    DOAJ, PDF/A y las reglas criticas de SciELO. Redalyc y calidad son
-    recomendaciones no bloqueantes (igual que en gbpublisher/SciELO real).
+    DOAJ, PDF/A, las reglas criticas de SciELO y los hallazgos bloqueantes
+    del auditor. Redalyc, calidad y los hallazgos no bloqueantes del auditor
+    son recomendaciones (igual que en gbpublisher/SciELO real).
     """
     return any(
         [
@@ -105,5 +110,6 @@ def hubo_fallo(resultado: ResultadoPipeline) -> bool:
             resultado.validacion_doaj is not None and not resultado.validacion_doaj.valido,
             resultado.validacion_pdfa is not None and not resultado.validacion_pdfa.valido,
             resultado.chequeo_scielo is not None and not resultado.chequeo_scielo.valido,
+            resultado.auditoria is not None and not resultado.auditoria.apto,
         ]
     )

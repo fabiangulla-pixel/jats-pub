@@ -1,7 +1,8 @@
 """Ventana principal de jats-pub: pestania "Metadatos" (formulario real,
-sin tocar YAML a mano) y pestania "Procesar" (elegir formatos de salida,
+sin tocar YAML a mano), pestania "Procesar" (elegir formatos de salida,
 correr el pipeline y ver el mismo reporte de validaciones que la CLI via
-jats_pub.reporte, para no duplicar la logica de que cuenta como fallo).
+jats_pub.reporte, para no duplicar la logica de que cuenta como fallo) y
+pestania "Auditar JATS" (auditor sobre cualquier XML JATS).
 
 El YAML sigue siendo el formato de interchange (el formulario lo lee/escribe
 con los mismos modelos pydantic que metadatos.py), asi que se puede seguir
@@ -27,6 +28,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from jats_pub.gui.auditoria_widget import AuditoriaWidget
 from jats_pub.gui.formulario_metadatos import MetadatosFormWidget
 from jats_pub.gui.logica import formatos_seleccionados, validar_entradas
 from jats_pub.gui.worker import PipelineWorker
@@ -53,7 +55,7 @@ class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("jats-pub")
-        self.resize(720, 560)
+        self.resize(820, 680)
 
         self._worker: PipelineWorker | None = None
         self._checks: dict[str, QCheckBox] = {}
@@ -100,6 +102,9 @@ class MainWindow(QMainWindow):
         self.registro = QPlainTextEdit()
         self.registro.setReadOnly(True)
         layout.addWidget(self.registro, stretch=1)
+
+        self.auditoria = AuditoriaWidget()
+        pestanias.addTab(self.auditoria, "Auditar JATS")
 
     def _usar_metadatos_del_formulario(self, ruta: Path) -> None:
         self.campo_metadatos.setText(str(ruta))

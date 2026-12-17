@@ -119,6 +119,50 @@ def _chequear_historia_fechas(raiz: etree._Element) -> ChequeoEstilo:
     )
 
 
+def _chequear_fecha_publicacion(raiz: etree._Element) -> ChequeoEstilo:
+    # SPS exige pub-date: sin ella el paquete no entra a la coleccion.
+    fecha = raiz.find(".//article-meta/pub-date")
+    return ChequeoEstilo(
+        "fecha_publicacion",
+        True,
+        fecha is not None,
+        "OK" if fecha is not None else "sin <pub-date> en article-meta",
+    )
+
+
+def _chequear_titulo_traducido(raiz: etree._Element) -> ChequeoEstilo:
+    trans = raiz.find(".//title-group/trans-title-group")
+    return ChequeoEstilo(
+        "titulo_traducido",
+        False,
+        trans is not None,
+        "OK" if trans is not None else "sin trans-title-group: recomendado titulo en ingles",
+    )
+
+
+def _chequear_autor_correspondencia(raiz: etree._Element) -> ChequeoEstilo:
+    tiene = (
+        raiz.find(".//contrib[@corresp='yes']") is not None
+        or raiz.find(".//author-notes/corresp") is not None
+    )
+    return ChequeoEstilo(
+        "autor_correspondencia",
+        False,
+        tiene,
+        "OK" if tiene else "sin autor de correspondencia declarado",
+    )
+
+
+def _chequear_referencias(raiz: etree._Element) -> ChequeoEstilo:
+    refs = raiz.findall(".//back/ref-list/ref")
+    return ChequeoEstilo(
+        "lista_referencias",
+        False,
+        bool(refs),
+        f"{len(refs)} referencias" if refs else "sin <ref-list>: las citas no se registran",
+    )
+
+
 def chequear_estilo_scielo(jats_xml: str) -> ResultadoScielo:
     """Corre el checklist de reglas de estilo SciELO sobre el JATS canonico."""
     raiz = etree.fromstring(jats_xml.encode("utf-8"))
@@ -130,5 +174,9 @@ def chequear_estilo_scielo(jats_xml: str) -> ResultadoScielo:
         _chequear_resumen_bilingue(raiz),
         _chequear_palabras_clave(raiz),
         _chequear_historia_fechas(raiz),
+        _chequear_fecha_publicacion(raiz),
+        _chequear_titulo_traducido(raiz),
+        _chequear_autor_correspondencia(raiz),
+        _chequear_referencias(raiz),
     ]
     return ResultadoScielo(chequeos=chequeos)

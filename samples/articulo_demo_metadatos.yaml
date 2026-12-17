@@ -1,7 +1,10 @@
-# Metadatos del articulo de muestra. La GUI de fases posteriores generara
-# este mismo formato; mientras tanto se escribe a mano junto al .docx.
+# Metadatos del articulo de muestra (sintetico). Se pueden editar a mano o
+# desde la pestania Metadatos de la GUI, que lee y escribe este mismo formato.
+# Los identificadores de instituciones y financiadores son reales (ror.org y
+# el Open Funder Registry de Crossref); DOI, ORCID y personas son de ejemplo.
 revista:
   nombre: Acta Colombiana de Psicologia
+  abreviatura: Acta Colomb. Psicol.
   issn_electronico: "0123-9155"
   institucion_editora: Universidad Catolica de Colombia
   editor_jefe: Jane Doe
@@ -12,6 +15,9 @@ articulo:
   titulo: >-
     Bienestar psicologico y uso de redes sociales en estudiantes
     universitarios: un estudio correlacional
+  titulo_en: >-
+    Psychological well-being and social media use in university students:
+    a correlational study
   tipo_articulo: research-article
   # Campos requeridos para el deposito CrossRef (DOI de ejemplo, no real):
   doi: 10.14718/acp.2026.29.1.5
@@ -28,10 +34,21 @@ articulo:
       apellido: Rojas Delgado
       orcid: 0000-0002-1825-0097
       afiliacion: Universidad Catolica de Colombia
+      afiliacion_ror: 01scwqh06
+      email: mf.rojas@example.org
+      correspondencia: true
+      roles_credit:
+        - conceptualization
+        - methodology
+        - writing-original-draft
     - nombre: Camilo Andres
       apellido: Suarez Pena
-      orcid: 0000-0001-9873-2726
+      orcid: 0000-0001-9873-2725
       afiliacion: Universidad Catolica de Colombia
+      afiliacion_ror: 01scwqh06
+      roles_credit:
+        - formal-analysis
+        - writing-review-editing
   resumen_es: >-
     Este estudio examino la relacion entre el bienestar psicologico y el
     tiempo de uso de redes sociales en una muestra de 214 estudiantes
@@ -55,6 +72,11 @@ articulo:
     - social media
     - university students
     - Colombia
+  financiamiento:
+    - nombre: Ministerio de Ciencia, Tecnologia e Innovacion (Minciencias)
+      funder_id: 10.13039/100022965
+      numero_proyecto: "CT-000-2025"
+  conflicto_intereses: Los autores declaran no tener conflictos de intereses.
   referencias:
     - autores: "Diener, E. and Seligman, M. E. P."
       titulo: "Beyond money: Toward an economy of well-being"
@@ -68,6 +90,7 @@ articulo:
       titulo: "Facebook use predicts declines in subjective well-being in young adults"
       anio: 2013
       fuente: PLOS ONE
+      issn: "1932-6203"
       volumen: "8"
       numero: "8"
       doi: 10.1371/journal.pone.0069841
@@ -75,6 +98,7 @@ articulo:
       titulo: "Happiness is everything, or is it? Explorations on the meaning of psychological well-being"
       anio: 1989
       fuente: Journal of Personality and Social Psychology
+      issn: "0022-3514"
       volumen: "57"
       numero: "6"
       paginas: "1069-1081"

@@ -29,6 +29,19 @@ hiddenimports = [
     "jats_pub.gui.app",
     "jats_pub.gui.main_window",
     "jats_pub.gui.worker",
+    "jats_pub.gui.auditoria_widget",
+    # La CLI importa estos modulos dentro de cada comando (arranque rapido);
+    # se declaran para no depender de que PyInstaller los descubra.
+    "jats_pub.auditor",
+    "jats_pub.auditor.catalogo",
+    "jats_pub.auditor.modelo",
+    "jats_pub.auditor.reglas",
+    "jats_pub.auditor.salida",
+    "jats_pub.credenciales",
+    "jats_pub.identificadores",
+    "jats_pub.licencias",
+    "jats_pub.pipeline",
+    "jats_pub.lote",
 ]
 
 excludes = [

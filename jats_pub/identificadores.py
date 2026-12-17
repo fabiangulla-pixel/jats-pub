@@ -1,0 +1,172 @@
+"""Normalizacion y verificacion de identificadores persistentes: ISSN, ORCID,
+ROR, DOI y Funder ID de Crossref.
+
+Comprobar solo el FORMATO no alcanza: un ORCID con un digito cambiado tiene
+forma perfecta y apunta a otra persona (o a nadie). ISSN, ORCID y ROR traen
+digito verificador, asi que un error de tipeo se detecta en local, sin red y
+antes de depositar. gbpublisher frena estos errores antes de enviar a Thoth;
+aqui se frenan al cargar los metadatos, que es antes todavia.
+
+Cada `normalizar_*` acepta las formas en que la gente pega el identificador
+(URL completa, minusculas, espacios) y devuelve la forma canonica que usa el
+resto del programa, o lanza `IdentificadorInvalido` con un mensaje que dice
+que esta mal.
+"""
+
+import re
+
+_ALFABETO_CROCKFORD = "0123456789abcdefghjkmnpqrstvwxyz"
+
+_ORCID_RE = re.compile(r"^(\d{4})-?(\d{4})-?(\d{4})-?(\d{3}[\dX])$")
+_ISSN_RE = re.compile(r"^(\d{4})-?(\d{3}[\dX])$")
+_ROR_RE = re.compile(r"^0[0-9a-hjkmnp-tv-z]{6}\d{2}$")
+_DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")
+_PREFIJO_FUNDER = "10.13039/"
+
+
+class IdentificadorInvalido(ValueError):
+    """El identificador no tiene la forma esperada o falla su digito verificador."""
+
+
+def _quitar_prefijos(valor: str, prefijos: tuple[str, ...]) -> str:
+    limpio = valor.strip()
+    for prefijo in prefijos:
+        if limpio.lower().startswith(prefijo):
+            return limpio[len(prefijo) :]
+    return limpio
+
+
+# -- ORCID: ISO 7064 MOD 11-2 ------------------------------------------------
+
+
+def digito_orcid(base15: str) -> str:
+    """Digito verificador de ORCID para los 15 primeros digitos."""
+    total = 0
+    for caracter in base15:
+        total = (total + int(caracter)) * 2
+    resultado = (12 - total % 11) % 11
+    return "X" if resultado == 10 else str(resultado)
+
+
+def normalizar_orcid(valor: str) -> str:
+    """'https://orcid.org/0000-0002-1825-0097' -> '0000-0002-1825-0097'."""
+    crudo = _quitar_prefijos(valor, ("https://orcid.org/", "http://orcid.org/", "orcid.org/"))
+    coincidencia = _ORCID_RE.match(crudo.upper())
+    if not coincidencia:
+        raise IdentificadorInvalido(
+            f"ORCID invalido: {valor!r} (formato esperado 0000-0000-0000-0000)"
+        )
+    canonico = "-".join(coincidencia.groups())
+    digitos = canonico.replace("-", "")
+    if digito_orcid(digitos[:15]) != digitos[15]:
+        raise IdentificadorInvalido(
+            f"ORCID invalido: {valor!r} (el digito verificador no coincide: "
+            "hay un numero mal copiado)"
+        )
+    return canonico
+
+
+# -- ISSN: modulo 11 -----------------------------------------------------------
+
+
+def digito_issn(base7: str) -> str:
+    """Digito verificador de ISSN para los 7 primeros digitos."""
+    suma = sum(int(d) * peso for d, peso in zip(base7, range(8, 1, -1), strict=True))
+    resto = (11 - suma % 11) % 11
+    return "X" if resto == 10 else str(resto)
+
+
+def normalizar_issn(valor: str) -> str:
+    """'01239155' -> '0123-9155'."""
+    crudo = valor.strip().upper()
+    coincidencia = _ISSN_RE.match(crudo)
+    if not coincidencia:
+        raise IdentificadorInvalido(f"ISSN invalido: {valor!r} (formato esperado 0000-0000)")
+    canonico = "-".join(coincidencia.groups())
+    digitos = canonico.replace("-", "")
+    if digito_issn(digitos[:7]) != digitos[7]:
+        raise IdentificadorInvalido(
+            f"ISSN invalido: {valor!r} (el digito verificador no coincide: "
+            "hay un numero mal copiado)"
+        )
+    return canonico
+
+
+# -- ROR: base32 de Crockford + checksum ISO 7064 MOD 97-10 --------------------
+
+
+def digito_ror(cuerpo6: str) -> str:
+    """Checksum de dos cifras de un ROR para sus 6 caracteres codificados."""
+    numero = 0
+    for caracter in cuerpo6:
+        numero = numero * 32 + _ALFABETO_CROCKFORD.index(caracter)
+    return str(98 - (numero * 100) % 97).zfill(2)
+
+
+def normalizar_ror(valor: str) -> str:
+    """'https://ror.org/052gg0110' o '052GG0110' -> '052gg0110'."""
+    crudo = _quitar_prefijos(valor, ("https://ror.org/", "http://ror.org/", "ror.org/"))
+    crudo = crudo.lower().strip("/")
+    if not _ROR_RE.match(crudo):
+        raise IdentificadorInvalido(
+            f"ROR invalido: {valor!r} (9 caracteres, empieza con 0; ej. 052gg0110)"
+        )
+    if digito_ror(crudo[1:7]) != crudo[7:]:
+        raise IdentificadorInvalido(
+            f"ROR invalido: {valor!r} (las dos ultimas cifras de control no coinciden)"
+        )
+    return crudo
+
+
+def url_ror(ror: str) -> str:
+    return f"https://ror.org/{ror}"
+
+
+# -- DOI ------------------------------------------------------------------------
+
+
+def normalizar_doi(valor: str) -> str:
+    """'https://doi.org/10.1/ABC' o 'doi:10.1/ABC' -> '10.1/ABC'.
+
+    El DOI no lleva digito verificador; se comprueba la forma (prefijo 10.,
+    barra, sufijo sin espacios). La caja del sufijo se respeta: los DOI no
+    distinguen mayusculas, pero reescribirlas cambia lo que ve el lector.
+    """
+    crudo = _quitar_prefijos(
+        valor,
+        (
+            "https://doi.org/",
+            "http://doi.org/",
+            "https://dx.doi.org/",
+            "http://dx.doi.org/",
+            "doi.org/",
+            "doi:",
+        ),
+    ).strip()
+    if not _DOI_RE.match(crudo):
+        raise IdentificadorInvalido(
+            f"DOI invalido: {valor!r} (forma esperada 10.XXXX/sufijo, sin espacios)"
+        )
+    return crudo
+
+
+def url_doi(doi: str) -> str:
+    return f"https://doi.org/{doi}"
+
+
+# -- Funder ID de Crossref (Open Funder Registry) -------------------------------
+
+
+def normalizar_funder_id(valor: str) -> str:
+    """'https://doi.org/10.13039/501100000780' o '501100000780' ->
+    '10.13039/501100000780'.
+    """
+    crudo = valor.strip()
+    if crudo.isdigit():
+        crudo = _PREFIJO_FUNDER + crudo
+    doi = normalizar_doi(crudo)
+    if not doi.startswith(_PREFIJO_FUNDER):
+        raise IdentificadorInvalido(
+            f"Funder ID invalido: {valor!r} (los Funder ID de Crossref empiezan con 10.13039/)"
+        )
+    return doi

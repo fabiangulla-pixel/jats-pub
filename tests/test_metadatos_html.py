@@ -99,3 +99,48 @@ def test_escapa_comillas_en_contenido() -> None:
     resultado = inyectar_metadatos_scholarly(HTML_BASE, articulo, _revista())
     assert "&quot;comillas&quot;" in resultado
     assert 'content="Un titulo con "comillas"' not in resultado
+
+
+def test_institucion_y_orcid_van_pegados_a_su_autor() -> None:
+    articulo = _articulo().model_copy(
+        update={
+            "autores": [
+                Autor(nombre="Ana", apellido="Uno", afiliacion="Inst A"),
+                Autor(
+                    nombre="Beto",
+                    apellido="Dos",
+                    afiliacion="Inst B",
+                    orcid="0000-0002-1825-0097",
+                    afiliacion_ror="01scwqh06",
+                ),
+            ]
+        }
+    )
+    html = inyectar_metadatos_scholarly(HTML_BASE, articulo, _revista())
+    orden = [
+        html.index('content="Ana Uno"'),
+        html.index('content="Inst A"'),
+        html.index('content="Beto Dos"'),
+        html.index('content="Inst B"'),
+        html.index('name="citation_author_orcid"'),
+    ]
+    assert orden == sorted(orden)
+    datos = json.loads(html.split('application/ld+json">')[1].split("</script>")[0])
+    beto = datos["author"][1]
+    assert beto["sameAs"] == "https://orcid.org/0000-0002-1825-0097"
+    assert beto["affiliation"]["sameAs"] == "https://ror.org/01scwqh06"
+    assert datos["license"] == "https://creativecommons.org/licenses/by/4.0/"
+
+
+def test_json_ld_no_cierra_el_script_con_un_titulo_malicioso() -> None:
+    from jats_pub.modelos.referencia import Referencia
+
+    articulo = _articulo().model_copy(
+        update={
+            "referencias": [Referencia(autores="X", titulo="</script><b>", anio=2020, fuente="F")]
+        }
+    )
+    html = inyectar_metadatos_scholarly(HTML_BASE, articulo, _revista())
+    bloque = html.split('application/ld+json">')[1]
+    assert bloque.index("</script>") > bloque.index(r"<\/script>")
+    assert json.loads(bloque.split("</script>")[0])["citation"][0]["name"] == "</script><b>"

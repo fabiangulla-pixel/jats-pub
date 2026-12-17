@@ -27,15 +27,17 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from jats_pub.gui.dialogos import AutorDialog, ReferenciaDialog
+from jats_pub.gui.dialogos import AutorDialog, FinanciadorDialog, ReferenciaDialog
 from jats_pub.gui.formulario_logica import (
     CampoRequerido,
     FechaInvalida,
     construir_articulo,
     construir_revista,
 )
+from jats_pub.licencias import licencias_disponibles
 from jats_pub.modelos.articulo import Articulo, TipoArticulo
 from jats_pub.modelos.autor import Autor
+from jats_pub.modelos.financiador import Financiador
 from jats_pub.modelos.referencia import Referencia
 from jats_pub.modelos.revista import Revista
 
@@ -59,6 +61,7 @@ class MetadatosFormWidget(QWidget):
 
         self._autores: list[Autor] = []
         self._referencias: list[Referencia] = []
+        self._financiadores: list[Financiador] = []
         self._ultima_ruta: Path | None = None
 
         contenedor = QVBoxLayout(self)
@@ -86,6 +89,7 @@ class MetadatosFormWidget(QWidget):
         layout.addWidget(self._grupo_revista())
         layout.addWidget(self._grupo_articulo())
         layout.addWidget(self._grupo_autores())
+        layout.addWidget(self._grupo_financiamiento())
         layout.addWidget(self._grupo_referencias())
 
     # -- Revista ----------------------------------------------------------
@@ -95,6 +99,8 @@ class MetadatosFormWidget(QWidget):
         layout = QVBoxLayout(grupo)
 
         self.r_nombre = QLineEdit()
+        self.r_abreviatura = QLineEdit()
+        self.r_abreviatura.setPlaceholderText("abreviatura ISO 4, ej. Acta Colomb. Psicol.")
         self.r_issn_impreso = QLineEdit()
         self.r_issn_electronico = QLineEdit()
         self.r_editor_jefe = QLineEdit()
@@ -102,7 +108,7 @@ class MetadatosFormWidget(QWidget):
         self.r_institucion_editora = QLineEdit()
         self.r_licencia = QComboBox()
         self.r_licencia.setEditable(True)
-        self.r_licencia.addItems(["CC-BY-4.0", "CC-BY-SA-4.0", "CC-BY-NC-4.0"])
+        self.r_licencia.addItems(licencias_disponibles())
         self.r_url = QLineEdit()
         self.r_idioma = QLineEdit()
         self.r_idioma.setText("es")
@@ -112,6 +118,7 @@ class MetadatosFormWidget(QWidget):
 
         for etiqueta, campo in [
             ("Nombre:*", self.r_nombre),
+            ("Abreviatura:", self.r_abreviatura),
             ("ISSN impreso:", self.r_issn_impreso),
             ("ISSN electronico:", self.r_issn_electronico),
             ("Editor jefe:", self.r_editor_jefe),
@@ -131,6 +138,7 @@ class MetadatosFormWidget(QWidget):
     def _campos_revista(self) -> dict[str, str]:
         return {
             "nombre": self.r_nombre.text(),
+            "abreviatura": self.r_abreviatura.text(),
             "issn_impreso": self.r_issn_impreso.text(),
             "issn_electronico": self.r_issn_electronico.text(),
             "editor_jefe": self.r_editor_jefe.text(),
@@ -146,6 +154,7 @@ class MetadatosFormWidget(QWidget):
 
     def _volcar_revista(self, revista: Revista) -> None:
         self.r_nombre.setText(revista.nombre)
+        self.r_abreviatura.setText(revista.abreviatura or "")
         self.r_issn_impreso.setText(revista.issn_impreso or "")
         self.r_issn_electronico.setText(revista.issn_electronico or "")
         self.r_editor_jefe.setText(revista.editor_jefe or "")
@@ -166,6 +175,7 @@ class MetadatosFormWidget(QWidget):
 
         self.a_titulo = QLineEdit()
         self.a_subtitulo = QLineEdit()
+        self.a_titulo_en = QLineEdit()
         self.a_tipo = QComboBox()
         for tipo in TipoArticulo:
             self.a_tipo.addItem(tipo.value, tipo)
@@ -189,10 +199,13 @@ class MetadatosFormWidget(QWidget):
         self.a_fecha_recepcion.setPlaceholderText("AAAA-MM-DD")
         self.a_fecha_aceptacion = QLineEdit()
         self.a_fecha_aceptacion.setPlaceholderText("AAAA-MM-DD")
+        self.a_conflicto_intereses = QPlainTextEdit()
+        self.a_conflicto_intereses.setFixedHeight(50)
 
         for etiqueta, campo in [
             ("Titulo:*", self.a_titulo),
             ("Subtitulo:", self.a_subtitulo),
+            ("Titulo (EN):", self.a_titulo_en),
             ("Tipo:", self.a_tipo),
             ("Resumen (ES):*", self.a_resumen_es),
             ("Resumen (EN):", self.a_resumen_en),
@@ -207,6 +220,7 @@ class MetadatosFormWidget(QWidget):
             ("Ultima pagina:", self.a_ultima_pagina),
             ("Fecha recepcion:", self.a_fecha_recepcion),
             ("Fecha aceptacion:", self.a_fecha_aceptacion),
+            ("Conflicto de intereses:", self.a_conflicto_intereses),
         ]:
             layout.addWidget(_fila(etiqueta, campo))
 
@@ -216,6 +230,8 @@ class MetadatosFormWidget(QWidget):
         return {
             "titulo": self.a_titulo.text(),
             "subtitulo": self.a_subtitulo.text(),
+            "titulo_en": self.a_titulo_en.text(),
+            "conflicto_intereses": self.a_conflicto_intereses.toPlainText(),
             "resumen_es": self.a_resumen_es.toPlainText(),
             "resumen_en": self.a_resumen_en.toPlainText(),
             "palabras_clave_es": self.a_palabras_es.text(),
@@ -234,6 +250,8 @@ class MetadatosFormWidget(QWidget):
     def _volcar_articulo(self, articulo: Articulo) -> None:
         self.a_titulo.setText(articulo.titulo)
         self.a_subtitulo.setText(articulo.subtitulo or "")
+        self.a_titulo_en.setText(articulo.titulo_en or "")
+        self.a_conflicto_intereses.setPlainText(articulo.conflicto_intereses or "")
         indice = self.a_tipo.findData(articulo.tipo_articulo)
         if indice >= 0:
             self.a_tipo.setCurrentIndex(indice)
@@ -258,8 +276,10 @@ class MetadatosFormWidget(QWidget):
         )
         self._autores = list(articulo.autores)
         self._referencias = list(articulo.referencias)
+        self._financiadores = list(articulo.financiamiento)
         self._refrescar_autores()
         self._refrescar_referencias()
+        self._refrescar_financiamiento()
 
     # -- Autores (tabla simple: la lista de Autor es la fuente de verdad) --
 
@@ -288,6 +308,8 @@ class MetadatosFormWidget(QWidget):
             texto = autor.nombre_completo
             if autor.orcid:
                 texto += f" ({autor.orcid})"
+            if autor.correspondencia:
+                texto += " [correspondencia]"
             self.lista_autores.addItem(texto)
 
     def _agregar_autor(self) -> None:
@@ -335,7 +357,9 @@ class MetadatosFormWidget(QWidget):
     def _refrescar_referencias(self) -> None:
         self.lista_referencias.clear()
         for referencia in self._referencias:
-            self.lista_referencias.addItem(f"{referencia.autores} ({referencia.anio})")
+            self.lista_referencias.addItem(
+                f"{referencia.autores} ({referencia.anio}). {referencia.titulo}"
+            )
 
     def _agregar_referencia(self) -> None:
         dialogo = ReferenciaDialog(parent=self)
@@ -358,6 +382,58 @@ class MetadatosFormWidget(QWidget):
             del self._referencias[fila]
             self._refrescar_referencias()
 
+    # -- Financiamiento -------------------------------------------------------
+
+    def _grupo_financiamiento(self) -> QGroupBox:
+        grupo = QGroupBox("Financiamiento")
+        layout = QVBoxLayout(grupo)
+        self.lista_financiamiento = QListWidget()
+        self.lista_financiamiento.setMaximumHeight(90)
+        layout.addWidget(self.lista_financiamiento)
+
+        botones = QHBoxLayout()
+        for texto, accion in (
+            ("Agregar...", self._agregar_financiador),
+            ("Editar...", self._editar_financiador),
+            ("Eliminar", self._eliminar_financiador),
+        ):
+            boton = QPushButton(texto)
+            boton.clicked.connect(accion)
+            botones.addWidget(boton)
+        layout.addLayout(botones)
+        return grupo
+
+    def _refrescar_financiamiento(self) -> None:
+        self.lista_financiamiento.clear()
+        for financiador in self._financiadores:
+            texto = financiador.nombre
+            if financiador.identificador_url:
+                texto += f" ({financiador.identificador_url})"
+            if financiador.numero_proyecto:
+                texto += f" - proyecto {financiador.numero_proyecto}"
+            self.lista_financiamiento.addItem(texto)
+
+    def _agregar_financiador(self) -> None:
+        dialogo = FinanciadorDialog(parent=self)
+        if dialogo.exec():
+            self._financiadores.append(dialogo.financiador())
+            self._refrescar_financiamiento()
+
+    def _editar_financiador(self) -> None:
+        fila = self.lista_financiamiento.currentRow()
+        if fila < 0:
+            return
+        dialogo = FinanciadorDialog(financiador=self._financiadores[fila], parent=self)
+        if dialogo.exec():
+            self._financiadores[fila] = dialogo.financiador()
+            self._refrescar_financiamiento()
+
+    def _eliminar_financiador(self) -> None:
+        fila = self.lista_financiamiento.currentRow()
+        if fila >= 0:
+            del self._financiadores[fila]
+            self._refrescar_financiamiento()
+
     # -- Construccion / persistencia -----------------------------------------
 
     def construir_modelos(self) -> tuple[Revista, Articulo]:
@@ -372,6 +448,7 @@ class MetadatosFormWidget(QWidget):
             tipo_articulo=self.a_tipo.currentData(),
             autores=list(self._autores),
             referencias=list(self._referencias),
+            financiamiento=list(self._financiadores),
         )
         return revista, articulo
 

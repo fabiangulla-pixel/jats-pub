@@ -4,6 +4,7 @@ Uso:  jats-pub --help
 """
 
 import subprocess
+import sys
 from pathlib import Path
 
 import typer
@@ -12,6 +13,16 @@ from jats_pub import __version__
 from jats_pub.entorno import HerramientaNoEncontrada, localizar_pandoc, localizar_quarto
 
 app = typer.Typer(add_completion=False)
+
+
+@app.callback()
+def _configurar_salida() -> None:
+    """Single-source publishing: Word -> JATS + PDF/HTML/EPUB + depositos a indexadores."""
+    # Con la salida redirigida (tuberia, archivo, GUI), Windows usa cp1252 y
+    # las tildes del informe de auditoria salen como simbolos raros.
+    for flujo in (sys.stdout, sys.stderr):
+        if hasattr(flujo, "reconfigure") and (flujo.encoding or "").lower() != "utf-8":
+            flujo.reconfigure(encoding="utf-8", errors="replace")
 
 
 @app.command()
@@ -45,7 +56,7 @@ def procesar(
         "jats,pdf,html",
         "--formatos",
         "-f",
-        help="ej: jats,pdf,pdfa,html,epub,crossref,doaj,scielo,redalyc,calidad",
+        help="ej: jats,pdf,pdfa,html,epub,crossref,doaj,scielo,redalyc,calidad,auditoria",
     ),
 ) -> None:
     """Pipeline completo: docx+metadatos -> JATS/PDF/PDFA/HTML/EPUB/CrossRef/DOAJ/SciELO/Redalyc."""
@@ -81,7 +92,7 @@ def procesar_numero_cmd(
         "jats,pdf,html",
         "--formatos",
         "-f",
-        help="ej: jats,pdf,pdfa,html,epub,crossref,doaj,scielo,redalyc,calidad",
+        help="ej: jats,pdf,pdfa,html,epub,crossref,doaj,scielo,redalyc,calidad,auditoria",
     ),
     detener_en_primer_error: bool = typer.Option(
         False, "--detener-en-primer-error", help="No seguir con el resto del numero si uno falla"
@@ -142,6 +153,140 @@ def verificar_refs(
         else:
             typer.echo(f"[refs] {cruce.doi}: OK")
     if fallo:
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def auditar(
+    ruta: Path = typer.Argument(..., help="Archivo JATS (.xml) o carpeta con varios"),
+    html: Path | None = typer.Option(None, "--html", help="Guardar el informe en HTML"),
+    json_salida: Path | None = typer.Option(None, "--json", help="Guardar el informe en JSON"),
+    sin_imagenes: bool = typer.Option(
+        False, "--sin-imagenes", help="No comprobar que existan las imagenes referenciadas"
+    ),
+) -> None:
+    """Audita cualquier XML JATS (propio o de otra herramienta) por capas:
+    codificacion, buena formacion, esquema, identificadores, coherencia,
+    contenido minimo y JATS4R. Sale con codigo 1 si hay hallazgos bloqueantes.
+    """
+    from jats_pub.auditor import auditar_archivo, informe_html, informe_json, lineas_informe
+
+    if ruta.is_dir():
+        archivos = sorted(ruta.glob("*.xml"))
+        if not archivos:
+            typer.echo(f"No hay archivos .xml en {ruta}")
+            raise typer.Exit(code=2)
+    elif ruta.exists():
+        archivos = [ruta]
+    else:
+        typer.echo(f"No existe: {ruta}")
+        raise typer.Exit(code=2)
+
+    informes = [auditar_archivo(a, verificar_imagenes=not sin_imagenes) for a in archivos]
+    for informe in informes:
+        for linea in lineas_informe(informe):
+            typer.echo(linea)
+        typer.echo("")
+
+    if html is not None:
+        html.write_text(informe_html(informes), encoding="utf-8")
+        typer.echo(f"Informe HTML: {html}")
+    if json_salida is not None:
+        json_salida.write_text(informe_json(informes), encoding="utf-8")
+        typer.echo(f"Informe JSON: {json_salida}")
+
+    if len(informes) > 1:
+        aptos = sum(1 for i in informes if i.apto)
+        typer.echo(f"{aptos}/{len(informes)} archivos aptos para deposito")
+    if not all(i.apto for i in informes):
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def credenciales(
+    servicio: str = typer.Argument(..., help="crossref o doaj"),
+) -> None:
+    """Guarda las credenciales de Crossref o DOAJ en ~/.jats-pub/credenciales.json
+    (nunca en el YAML del proyecto, que se comparte).
+    """
+    from jats_pub.credenciales import guardar
+
+    if servicio == "crossref":
+        usuario = typer.prompt("Usuario de Crossref (login_id)")
+        clave = typer.prompt("Clave de Crossref", hide_input=True)
+        ruta = guardar("crossref", {"usuario": usuario, "clave": clave})
+    elif servicio == "doaj":
+        api_key = typer.prompt("API key de DOAJ", hide_input=True)
+        ruta = guardar("doaj", {"api_key": api_key})
+    else:
+        typer.echo("Servicio desconocido: usa 'crossref' o 'doaj'.")
+        raise typer.Exit(code=2)
+    typer.echo(f"Credenciales de {servicio} guardadas en {ruta}")
+
+
+@app.command("enviar-crossref")
+def enviar_crossref(
+    deposito: Path = typer.Argument(..., help="XML de deposito (<articulo>_crossref.xml)"),
+    produccion: bool = typer.Option(
+        False,
+        "--produccion",
+        help="Registrar de verdad en doi.crossref.org (por defecto va al servidor de PRUEBA)",
+    ),
+) -> None:
+    """Valida el deposito contra el esquema 5.5.0 y, si es valido, lo sube a Crossref."""
+    from jats_pub.credenciales import CredencialFaltante, obtener
+    from jats_pub.indexadores.crossref import enviar_deposito, validar_deposito
+
+    xml = deposito.read_text(encoding="utf-8")
+    validacion = validar_deposito(xml)
+    if not validacion.valido:
+        typer.echo("[crossref] El deposito NO es valido; no se envia:")
+        for error in validacion.errores[:10]:
+            typer.echo(f"  - {error}")
+        raise typer.Exit(code=1)
+    try:
+        datos = obtener("crossref", "usuario", "clave")
+    except CredencialFaltante as error:
+        typer.echo(f"[crossref] {error}")
+        raise typer.Exit(code=2) from error
+    if produccion and not typer.confirm(
+        "Esto registra los DOI de verdad en Crossref. Continuar?", default=False
+    ):
+        raise typer.Exit(code=1)
+    respuesta = enviar_deposito(
+        xml, datos["usuario"], datos["clave"], prueba=not produccion, nombre_archivo=deposito.name
+    )
+    typer.echo(f"[crossref] {respuesta.detalle}")
+    if not respuesta.exito:
+        raise typer.Exit(code=1)
+
+
+@app.command("enviar-doaj")
+def enviar_doaj(
+    articulo_json: Path = typer.Argument(..., help="JSON de DOAJ (<articulo>_doaj.json)"),
+) -> None:
+    """Valida el JSON de DOAJ y, si no tiene errores criticos, lo envia por API."""
+    import json
+
+    from jats_pub.credenciales import CredencialFaltante, obtener
+    from jats_pub.indexadores.doaj import enviar_articulo, validar_articulo_doaj
+
+    payload = json.loads(articulo_json.read_text(encoding="utf-8"))
+    validacion = validar_articulo_doaj(payload)
+    if not validacion.valido:
+        typer.echo("[doaj] El articulo tiene errores criticos; no se envia:")
+        for error in validacion.errores:
+            typer.echo(f"  - {error}")
+        raise typer.Exit(code=1)
+    try:
+        datos = obtener("doaj", "api_key")
+    except CredencialFaltante as error:
+        typer.echo(f"[doaj] {error}")
+        raise typer.Exit(code=2) from error
+    respuesta = enviar_articulo(payload, datos["api_key"])
+    sufijo = f" (id {respuesta.id_articulo})" if respuesta.id_articulo else ""
+    typer.echo(f"[doaj] {respuesta.detalle}{sufijo}")
+    if not respuesta.exito:
         raise typer.Exit(code=1)
 
 

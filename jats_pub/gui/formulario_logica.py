@@ -9,6 +9,7 @@ import datetime
 
 from jats_pub.modelos.articulo import Articulo, TipoArticulo
 from jats_pub.modelos.autor import Autor
+from jats_pub.modelos.financiador import Financiador
 from jats_pub.modelos.referencia import Referencia
 from jats_pub.modelos.revista import Revista
 
@@ -63,6 +64,7 @@ def construir_revista(campos: dict[str, str]) -> Revista:
 
     return Revista(
         nombre=nombre,
+        abreviatura=_o_none("abreviatura"),
         issn_impreso=_o_none("issn_impreso"),
         issn_electronico=_o_none("issn_electronico"),
         editor_jefe=_o_none("editor_jefe"),
@@ -82,6 +84,7 @@ def construir_articulo(
     tipo_articulo: TipoArticulo,
     autores: list[Autor],
     referencias: list[Referencia],
+    financiamiento: list[Financiador] | None = None,
 ) -> Articulo:
     """`campos` trae texto crudo de los QLineEdit/QTextEdit del formulario;
     autores/referencias vienen ya construidos (son tablas con dialogos
@@ -102,6 +105,7 @@ def construir_articulo(
     return Articulo(
         titulo=titulo,
         subtitulo=_o_none("subtitulo"),
+        titulo_en=_o_none("titulo_en"),
         tipo_articulo=tipo_articulo,
         autores=autores,
         resumen_es=resumen_es,
@@ -117,5 +121,7 @@ def construir_articulo(
         ultima_pagina=_o_none("ultima_pagina"),
         fecha_recepcion=parsear_fecha(campos.get("fecha_recepcion", "")),
         fecha_aceptacion=parsear_fecha(campos.get("fecha_aceptacion", "")),
+        financiamiento=list(financiamiento or []),
+        conflicto_intereses=_o_none("conflicto_intereses"),
         referencias=referencias,
     )

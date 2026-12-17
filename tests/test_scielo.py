@@ -11,13 +11,16 @@ JATS_COMPLETO = """<?xml version="1.0" encoding="utf-8"?>
 <journal-meta><issn>0123-9155</issn></journal-meta>
 <article-meta>
 <article-id pub-id-type="doi">10.14718/acp.2026.29.1.5</article-id>
+<title-group><article-title>T</article-title>
+<trans-title-group xml:lang="en"><trans-title>T</trans-title></trans-title-group></title-group>
 <contrib-group>
-<contrib contrib-type="author">
+<contrib contrib-type="author" corresp="yes">
 <string-name>Maria Rojas</string-name>
 <xref ref-type="aff" rid="aff-1">a</xref>
 </contrib>
 </contrib-group>
 <aff id="aff-1"><institution>UCatolica</institution></aff>
+<pub-date date-type="pub"><year>2026</year></pub-date>
 <history><date date-type="received"><year>2026</year></date></history>
 <permissions><license><license-p>CC-BY-4.0</license-p></license></permissions>
 <abstract><p>Resumen.</p></abstract>
@@ -25,6 +28,7 @@ JATS_COMPLETO = """<?xml version="1.0" encoding="utf-8"?>
 <kwd-group><kwd>bienestar</kwd></kwd-group>
 </article-meta>
 </front>
+<back><ref-list><ref id="r1"><mixed-citation>Ref.</mixed-citation></ref></ref-list></back>
 </article>
 """
 

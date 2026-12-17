@@ -5,12 +5,12 @@ Los roles reflejan los que gbpublisher expone en su formulario de autoria
 valores esperados del atributo contrib-type en JATS.
 """
 
-import re
 from enum import StrEnum
 
 from pydantic import BaseModel, field_validator
 
-_ORCID_RE = re.compile(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$")
+from jats_pub.identificadores import IdentificadorInvalido, normalizar_orcid, normalizar_ror
+from jats_pub.modelos.credit import RolCredit
 
 
 class RolContribuyente(StrEnum):
@@ -29,15 +29,33 @@ class Autor(BaseModel):
     apellido: str
     orcid: str | None = None
     afiliacion: str | None = None
+    # ROR de la institucion de afiliacion (https://ror.org): sin el, la
+    # afiliacion es texto libre que ningun indexador puede desambiguar.
+    afiliacion_ror: str | None = None
     email: str | None = None
     rol: RolContribuyente = RolContribuyente.AUTOR
+    correspondencia: bool = False
+    roles_credit: list[RolCredit] = []
 
     @field_validator("orcid")
     @classmethod
-    def validar_formato_orcid(cls, valor: str | None) -> str | None:
-        if valor is not None and not _ORCID_RE.match(valor):
-            raise ValueError(f"ORCID invalido: {valor!r} (formato esperado 0000-0000-0000-0000)")
-        return valor
+    def validar_orcid(cls, valor: str | None) -> str | None:
+        if valor is None or not valor.strip():
+            return None
+        try:
+            return normalizar_orcid(valor)
+        except IdentificadorInvalido as error:
+            raise ValueError(str(error)) from error
+
+    @field_validator("afiliacion_ror")
+    @classmethod
+    def validar_ror(cls, valor: str | None) -> str | None:
+        if valor is None or not valor.strip():
+            return None
+        try:
+            return normalizar_ror(valor)
+        except IdentificadorInvalido as error:
+            raise ValueError(str(error)) from error
 
     @property
     def nombre_completo(self) -> str:
