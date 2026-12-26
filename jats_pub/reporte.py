@@ -23,23 +23,23 @@ def lineas_reporte(resultado: ResultadoPipeline) -> list[str]:
 
     if resultado.validacion_jats is not None:
         if resultado.validacion_jats.valido:
-            lineas.append("[jats] VALIDO contra NISO JATS Archiving 1.2")
+            lineas.append("[jats] VÁLIDO contra NISO JATS Archiving 1.2")
         else:
-            lineas.append("[jats] INVALIDO:")
+            lineas.append("[jats] INVÁLIDO:")
             lineas += [f"  - {error}" for error in resultado.validacion_jats.errores]
 
     if resultado.validacion_crossref is not None:
         if resultado.validacion_crossref.valido:
-            lineas.append("[crossref] VALIDO contra el esquema oficial CrossRef 5.5.0")
+            lineas.append("[crossref] VÁLIDO contra el esquema oficial Crossref 5.5.0")
         else:
-            lineas.append("[crossref] INVALIDO:")
+            lineas.append("[crossref] INVÁLIDO:")
             lineas += [f"  - {error}" for error in resultado.validacion_crossref.errores]
 
     if resultado.validacion_doaj is not None:
         if resultado.validacion_doaj.valido:
-            lineas.append("[doaj] VALIDO segun las reglas de la API de DOAJ")
+            lineas.append("[doaj] VÁLIDO según las reglas de la API de DOAJ")
         else:
-            lineas.append("[doaj] INVALIDO (DOAJ lo rechazaria):")
+            lineas.append("[doaj] INVÁLIDO (DOAJ lo rechazaría):")
             lineas += [f"  - {error}" for error in resultado.validacion_doaj.errores]
         lineas += [
             f"  [doaj:advertencia] {advertencia}"
@@ -48,9 +48,9 @@ def lineas_reporte(resultado: ResultadoPipeline) -> list[str]:
 
     if resultado.validacion_pdfa is not None:
         if resultado.validacion_pdfa.valido:
-            lineas.append("[pdfa] VALIDO PDF/A-2b (veraPDF)")
+            lineas.append("[pdfa] VÁLIDO PDF/A-2b (veraPDF)")
         else:
-            lineas.append(f"[pdfa] INVALIDO:\n  {resultado.validacion_pdfa.detalle}")
+            lineas.append(f"[pdfa] INVÁLIDO:\n  {resultado.validacion_pdfa.detalle}")
 
     if resultado.validacion_html is not None:
         lineas += lineas_validacion_web(resultado.validacion_html, "html")
@@ -59,9 +59,9 @@ def lineas_reporte(resultado: ResultadoPipeline) -> list[str]:
 
     if resultado.chequeo_scielo is not None:
         if resultado.chequeo_scielo.valido:
-            lineas.append("[scielo] cumple las reglas de estilo criticas de SPS")
+            lineas.append("[scielo] cumple las reglas de estilo críticas de SPS")
         else:
-            lineas.append("[scielo] NO cumple reglas criticas de estilo SPS:")
+            lineas.append("[scielo] NO cumple reglas críticas de estilo SPS:")
             lineas += [
                 f"  - {chequeo.regla}: {chequeo.detalle}"
                 for chequeo in resultado.chequeo_scielo.chequeos
@@ -74,7 +74,7 @@ def lineas_reporte(resultado: ResultadoPipeline) -> list[str]:
 
     if resultado.chequeo_redalyc is not None:
         if resultado.chequeo_redalyc.completo:
-            lineas.append("[redalyc] metadatos completos segun guias de autor publicas")
+            lineas.append("[redalyc] metadatos completos según las guías de autor públicas")
         else:
             lineas.append("[redalyc] metadatos incompletos (no bloqueante, sin esquema oficial):")
             lineas += [
@@ -92,7 +92,7 @@ def lineas_reporte(resultado: ResultadoPipeline) -> list[str]:
                 for problema in resultado.chequeo_calidad.problemas_comillas
             ]
             lineas += [
-                f"  - repeticion '{rep.palabra}' a {rep.distancia} caracteres "
+                f"  - repetición '{rep.palabra}' a {rep.distancia} caracteres "
                 f"(posiciones {rep.posicion_primera} y {rep.posicion_segunda})"
                 for rep in resultado.chequeo_calidad.repeticiones_cercanas
             ]

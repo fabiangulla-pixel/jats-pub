@@ -89,6 +89,23 @@ libro:
       definicion: Migración de los peces río arriba, entre diciembre y marzo, que concentra la pesca del año.
     - termino: Chinchorro
       definicion: Red de arrastre que se tiende desde la orilla.
+  indice:
+    - termino: Río Magdalena
+      formas: [río Magdalena, Magdalena]
+    - termino: Río Bogotá
+      formas: [río Bogotá]
+    - termino: Ciénaga
+      formas: [ciénaga, ciénagas]
+    - termino: Subienda
+    - termino: Chinchorro
+    - termino: Pesca
+      formas: [pesca, pescadores]
+    - termino: Gestión integrada del agua
+      formas: [gestión integrada, IWRM]
+    - termino: Bienes comunes
+      vease: [Gestión integrada del agua]
+    - termino: Ostrom, Elinor
+      formas: [Ostrom]
   piezas:
     - tipo: dedicatoria
       archivo: piezas/00_dedicatoria.md
@@ -128,5 +145,6 @@ libro:
     - tipo: siglas
     - tipo: glosario
     - tipo: bibliografia
+    - tipo: indice
     - tipo: colofon
       archivo: piezas/99_colofon.md

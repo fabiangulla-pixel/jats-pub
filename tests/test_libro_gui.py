@@ -350,3 +350,34 @@ def test_widget_reordena_y_quita_autores(qapp, proyecto: Path) -> None:
     autores.quitar()
     assert primero not in autores.entradas
     assert widget.ficha_actual()["autores"] == autores.entradas
+
+
+def test_dialogo_de_indice_separa_las_formas(qapp) -> None:
+    from jats_pub.gui.dialogos import IndiceDialog
+    from jats_pub.libros.modelos import EntradaIndice
+
+    dialogo = IndiceDialog(None, otros_terminos=["Pesca"])
+    dialogo.campo_termino.setText("Río Magdalena")
+    dialogo.campo_formas.setText("río Magdalena; Magdalena ;")
+    dialogo.lista_vease.item(0).setCheckState(libro_widget.Qt.Checked)
+    dialogo._intentar_aceptar()
+    assert dialogo.entrada() == EntradaIndice(
+        termino="Río Magdalena", formas=["río Magdalena", "Magdalena"], vease=["Pesca"]
+    )
+
+
+def test_widget_tiene_pestania_de_indice_y_renombra_remisiones(qapp, proyecto: Path) -> None:
+    widget = libro_widget.LibroWidget()
+    widget.cargar(proyecto)
+    titulos = [widget.pestanias.tabText(i) for i in range(widget.pestanias.count())]
+    assert "Índice" in titulos
+    indice = widget.listas["indice"]
+    fila = next(
+        i for i, e in enumerate(indice.entradas) if e["termino"] == "Gestión integrada del agua"
+    )
+    indice.lista.setCurrentRow(fila)
+    _con_dialogo(widget, [{**indice.entradas[fila], "termino": "Gestión del agua"}])
+    indice.editar()
+    assert any(e.get("vease") == ["Gestión del agua"] for e in indice.entradas)
+    assert widget.guardar_cambios()
+    assert cargar_libro(proyecto).indice[6].termino == "Gestión del agua"

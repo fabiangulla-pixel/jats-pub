@@ -40,9 +40,9 @@ Estados: ✅ hecho · 🟡 parcial · ⬜ falta · ➖ no aplica (atado a la arq
 | PDF, HTML y EPUB del libro | ✅ | 0.3.0; créditos al reverso de la portada |
 | Siglas y glosario en párrafo francés con raya; «véase» | ✅ | 0.3.0 |
 | Depósito Crossref de libros (por capítulo) | ✅ | 0.3.0; cada capítulo con sus propias citas |
-| Depósito **Thoth** (JSON, validar, enviar, subir archivos) | 🟡 | 0.5.0 envío por la API GraphQL (esquema dic-2026); falta subir tapa/PDF/EPUB y actualizar obras existentes |
+| Depósito **Thoth** (JSON, validar, enviar, subir archivos) | 🟡 | 0.5.0 envío por la API GraphQL (esquema dic-2026); 0.6.0 sube tapa, PDF y EPUB; falta actualizar obras existentes |
 | PDF/A del libro | ✅ | 0.4.0, con metadatos XMP completos |
-| Índices analíticos (xindy) | ⬜ | Fase 2 |
+| Índices analíticos | ✅ | 0.6.0: marcado automático y manual; PDF con páginas (makeindex), HTML/EPUB con enlaces, DocBook con `<indexterm>` |
 | Estilos de cita APA, ISO 690, IEEE, Vancouver | ✅ | 0.4.0 con CSL, también Chicago; libros y revistas, en todos los formatos |
 | Ficha del libro en la GUI | ✅ | 0.5.0 completa: autores, siglas, glosario y referencias con diálogos |
 | ONIX 3.0 | ⬜ | gbpublisher no lo tiene; código reutilizable de TDM Seal |
@@ -68,12 +68,11 @@ Estados: ✅ hecho · 🟡 parcial · ⬜ falta · ➖ no aplica (atado a la arq
 
 Hechos en 0.4.0: pestaña Libro, PDF/A del libro, estilos de cita CSL y
 validación de HTML (vnu) y EPUB (EPUBCheck). En 0.5.0: pestaña Libro completa
-y envío a Thoth por la API.
+y envío a Thoth por la API. En 0.6.0: subida de tapa, PDF y EPUB a Thoth e índice analítico.
 
-1. Thoth: subir tapa, PDF y EPUB, y actualizar una obra ya creada.
-2. Índices analíticos del libro.
-3. Subir el canónico de revistas a JATS 1.4.
-4. Número completo de revista en PDF, HTML y EPUB; XML Marcalyc.
+1. Thoth: actualizar una obra ya creada.
+2. Subir el canónico de revistas a JATS 1.4.
+3. Número completo de revista en PDF, HTML y EPUB; XML Marcalyc.
 
 ## Fallos que gbpublisher corrigió y jats-pub tiene que revisar
 

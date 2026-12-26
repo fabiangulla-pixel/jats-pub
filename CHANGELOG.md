@@ -1,5 +1,37 @@
 # Cambios
 
+## 0.6.0 — 26 de diciembre de 2026
+
+### Nuevo
+
+- **Índice analítico del libro.** Los términos van en la ficha (`indice:`)
+  con las formas en que aparecen en el texto y sus remisiones «véase», y una
+  pieza `tipo: indice` dice dónde va. Un filtro Lua de Pandoc los marca solos
+  donde aparecen (no en títulos, citas, enlaces, siglas, glosario ni
+  bibliografía); lo que el texto no deja encontrar se marca a mano con
+  `[texto]{.indice termino="…"}`.
+  - PDF y PDF/A: índice a dos columnas con números de página, ordenado como
+    en español (sin tildes, la ñ después de la n). Quarto corre makeindex.
+  - HTML y EPUB: cada término enlaza a los capítulos donde aparece.
+  - DocBook: los términos van como `<indexterm>` y la pieza como `<index>`.
+  - La revisión de la ficha avisa de los términos que no aparecen en el
+    texto, y la pestaña Libro tiene una lista «Índice» para editarlos.
+- **`enviar-thoth` sube el PDF, el EPUB y la tapa** tras crear la obra, por el
+  flujo de subida de la API de Thoth (pedir la subida con el SHA-256, subir el
+  archivo a la URL firmada y cerrarla). Por defecto toma el PDF/A o el PDF y el
+  EPUB de `salidas/`; `--pdf`, `--epub` y `--tapa` los señalan a mano y
+  `--sin-archivos` no sube nada.
+  - Los archivos se revisan antes de escribir nada en Thoth: que existan, que
+    la extensión cuadre y que la tapa sea de verdad un JPEG.
+  - Si una subida falla, la obra ya está creada: se avisa qué subir en la web
+    en vez de abortar.
+
+### Cambios
+
+- El informe de validación lleva tildes (VÁLIDO, INVÁLIDO, «según»…).
+- Se regeneraron las salidas del artículo de ejemplo; el HTML declara ahora
+  `lang="es"`.
+
 ## 0.5.0 — 26 de diciembre de 2026
 
 ### Nuevo

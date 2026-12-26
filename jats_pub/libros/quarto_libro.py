@@ -6,7 +6,8 @@ El proyecto se arma en una carpeta temporal:
 - una .qmd por pieza, agrupadas en partes;
 - siglas y glosario en párrafo francés con raya, con remisiones «véase»
   enlazadas;
-- bibliografía completa del libro.
+- bibliografía completa del libro;
+- índice analítico (jats_pub.libros.indice).
 
 El párrafo francés se resuelve con un filtro Lua propio para el PDF y con CSS
 para HTML y EPUB.
@@ -27,6 +28,7 @@ from jats_pub.entorno import localizar_quarto
 from jats_pub.estilos import ruta_csl
 from jats_pub.libros.cargar import leer_pieza
 from jats_pub.libros.docbook import ids_de_piezas, slug
+from jats_pub.libros.indice import CABECERA_LATEX, cuerpo_indice, filtro_lua
 from jats_pub.libros.modelos import Libro, Pieza, TipoPieza
 from jats_pub.licencias import buscar_licencia, url_licencia
 from jats_pub.modelos.autor import RolContribuyente
@@ -215,7 +217,9 @@ def _glosario(libro: Libro) -> str:
     return "::: {.frances}\n" + "\n\n".join(entradas) + "\n:::\n"
 
 
-def _cuerpo_pieza(libro: Libro, pieza: Pieza, carpeta: Path) -> str:
+def _cuerpo_pieza(libro: Libro, pieza: Pieza, carpeta: Path, ids: list[str]) -> str:
+    if pieza.tipo == TipoPieza.INDICE:
+        return cuerpo_indice(libro, carpeta, ids)
     if pieza.tipo == TipoPieza.SIGLAS:
         return _siglas(libro)
     if pieza.tipo == TipoPieza.GLOSARIO:
@@ -266,6 +270,15 @@ def armar_proyecto(
     (destino / "estilos.css").write_text(_CSS, encoding="utf-8")
     shutil.copyfile(ruta_csl(libro.estilo_cita), destino / "estilo.csl")
     (destino / "frances.lua").write_text(_FILTRO_FRANCES, encoding="utf-8")
+    filtros = ["frances.lua"]
+    cabeceras = []
+    if libro.indice:
+        (destino / "indice.lua").write_text(filtro_lua(libro), encoding="utf-8")
+        (destino / "indice_header.tex").write_text(CABECERA_LATEX, encoding="utf-8")
+        # Antes que frances.lua, que deshace los div de siglas y glosario:
+        # el filtro del índice los reconoce para no indexarlos.
+        filtros.insert(0, "indice.lua")
+        cabeceras.append("indice_header.tex")
     (destino / "referencias.bib").write_text(
         referencias_a_bibtex(libro.referencias), encoding="utf-8"
     )
@@ -286,7 +299,7 @@ def armar_proyecto(
             texto = (
                 _cabecera_pieza(libro, pieza, id_pieza)
                 + "\n\n"
-                + _cuerpo_pieza(libro, pieza, carpeta)
+                + _cuerpo_pieza(libro, pieza, carpeta, list(ids.values()))
             )
             (destino / nombre).write_text(texto, encoding="utf-8")
             if pieza.tipo == TipoPieza.APENDICE:
@@ -323,7 +336,7 @@ def armar_proyecto(
         "bibliography": "referencias.bib",
         "csl": "estilo.csl",
         "nocite": "@*",
-        "filters": ["frances.lua"],
+        "filters": filtros,
         "format": {
             "pdf": {
                 "pdf-engine": "xelatex",
@@ -349,7 +362,9 @@ def armar_proyecto(
         )
         for nombre in ("index", _NOMBRE_SALIDA):
             (destino / f"{nombre}.xmpdata").write_text(xmpdata_libro(libro), encoding="utf-8")
-        configuracion["format"]["pdf"]["include-in-header"] = "pdfa_header.tex"
+        cabeceras.insert(0, "pdfa_header.tex")
+    if cabeceras:
+        configuracion["format"]["pdf"]["include-in-header"] = cabeceras
     (destino / "_quarto.yml").write_text(
         yaml.dump(configuracion, allow_unicode=True, sort_keys=False), encoding="utf-8"
     )

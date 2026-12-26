@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from jats_pub.libros.modelos import EntradaGlosario, Sigla
+from jats_pub.libros.modelos import EntradaGlosario, EntradaIndice, Sigla
 from jats_pub.modelos.autor import Autor, RolContribuyente
 from jats_pub.modelos.credit import RolCredit
 from jats_pub.modelos.financiador import Financiador
@@ -401,5 +401,61 @@ class GlosarioDialog(_DialogoModelo):
         self.accept()
 
     def entrada(self) -> EntradaGlosario:
+        assert self._entrada is not None
+        return self._entrada
+
+
+class IndiceDialog(_DialogoModelo):
+    """Término del índice analítico: el término como se imprime, las formas
+    en que aparece en el texto y las remisiones «véase» a otros términos."""
+
+    def __init__(
+        self,
+        entrada: EntradaIndice | None = None,
+        otros_terminos: list[str] | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__("Término del índice", parent)
+        self.campo_termino = QLineEdit()
+        self.campo_termino.setPlaceholderText("Como se imprime, ej. Ostrom, Elinor")
+        self.campo_formas = QLineEdit()
+        self.campo_formas.setPlaceholderText("Separadas por punto y coma; vacío = el término")
+        self.campo_formas.setToolTip(
+            "Formas que se buscan en el texto, sin distinguir mayúsculas: río Magdalena; Magdalena"
+        )
+        self.lista_vease = QListWidget()
+        self.lista_vease.setMaximumHeight(140)
+        marcados = set(entrada.vease) if entrada is not None else set()
+        for termino in otros_terminos or []:
+            item = QListWidgetItem(termino)
+            item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
+            item.setCheckState(Qt.Checked if termino in marcados else Qt.Unchecked)
+            self.lista_vease.addItem(item)
+        self.formulario.addRow("Término:", self.campo_termino)
+        self.formulario.addRow("Formas en el texto:", self.campo_formas)
+        self.formulario.addRow("Véase:", self.lista_vease)
+        if entrada is not None:
+            self.campo_termino.setText(entrada.termino)
+            self.campo_formas.setText("; ".join(entrada.formas))
+        self._entrada: EntradaIndice | None = None
+
+    def vease_marcados(self) -> list[str]:
+        return [
+            self.lista_vease.item(i).text()
+            for i in range(self.lista_vease.count())
+            if self.lista_vease.item(i).checkState() == Qt.Checked
+        ]
+
+    def _intentar_aceptar(self) -> None:
+        termino = self.campo_termino.text().strip()
+        if not termino:
+            self.etiqueta_error.setText("El término es obligatorio.")
+            self.etiqueta_error.show()
+            return
+        formas = [f.strip() for f in self.campo_formas.text().split(";") if f.strip()]
+        self._entrada = EntradaIndice(termino=termino, formas=formas, vease=self.vease_marcados())
+        self.accept()
+
+    def entrada(self) -> EntradaIndice:
         assert self._entrada is not None
         return self._entrada

@@ -31,6 +31,22 @@ class ThothFalso:
             mutacion = re.search(r"\{ (\w+)\(", consulta).group(1)
             if mutacion == self.fallar_en:
                 return {"data": None, "errors": [{"message": "Database error"}]}
+            if mutacion.startswith("init"):
+                self.mutaciones.append((mutacion, variables["data"]))
+                subida = f"subida-{len(self.mutaciones)}"
+                return {
+                    "data": {
+                        mutacion: {
+                            "fileUploadId": subida,
+                            "uploadUrl": f"https://s3.example/{subida}",
+                            "uploadHeaders": [{"name": "Content-Type", "value": "x"}],
+                        }
+                    }
+                }
+            if mutacion == "completeFileUpload":
+                self.mutaciones.append((mutacion, variables["data"]))
+                subida = variables["data"]["fileUploadId"]
+                return {"data": {mutacion: {"cdnUrl": f"https://cdn.thoth.pub/{subida}"}}}
             campo = re.search(r"\{ (\w+Id) \}", consulta).group(1)
             self.mutaciones.append((mutacion, variables["data"]))
             return {"data": {mutacion: {campo: f"id-{len(self.mutaciones)}"}}}
@@ -192,3 +208,84 @@ def test_rechaza_sello_que_no_es_uuid_y_json_viejo(datos) -> None:
         enviar_a_thoth(datos, ClienteThoth("ok", ThothFalso()), "Editorial UCC")
     with pytest.raises(ErrorThoth, match="versión 2"):
         enviar_a_thoth({**datos, "version": 1}, ClienteThoth("ok", ThothFalso()), SELLO)
+
+
+# -- Subida de archivos ---------------------------------------------------------
+
+
+class S3Falso:
+    def __init__(self, codigo: int = 200) -> None:
+        self.codigo = codigo
+        self.subidas: list[tuple[str, bytes, dict]] = []
+
+    def __call__(self, url: str, contenido: bytes, cabeceras: dict) -> int:
+        self.subidas.append((url, contenido, cabeceras))
+        return self.codigo
+
+
+@pytest.fixture
+def archivos(tmp_path: Path) -> dict[str, Path]:
+    pdf = tmp_path / "libro.pdf"
+    pdf.write_bytes(b"%PDF-1.7 contenido")
+    epub = tmp_path / "libro.epub"
+    epub.write_bytes(b"PK epub")
+    tapa = tmp_path / "tapa.jpg"
+    tapa.write_bytes(b"\xff\xd8\xff\xe0 jpeg")
+    return {"PDF": pdf, "EPUB": epub, "tapa": tapa}
+
+
+def test_sube_pdf_epub_y_tapa_en_tres_pasos(datos, archivos) -> None:
+    import hashlib
+
+    thoth, s3 = ThothFalso(), S3Falso()
+    informe = enviar_a_thoth(datos, ClienteThoth("ok", thoth, s3), SELLO, archivos=archivos)
+
+    inicios = {n: d for n, d in thoth.mutaciones if n.startswith("init")}
+    pdf = next(d for n, d in thoth.mutaciones if n == "initPublicationFileUpload")
+    assert pdf["publicationId"] == informe.publicaciones["PDF"]
+    assert pdf["declaredMimeType"] == "application/pdf"
+    assert pdf["declaredSha256"] == hashlib.sha256(archivos["PDF"].read_bytes()).hexdigest()
+    assert inicios["initFrontcoverFileUpload"]["workId"] == informe.work_id
+    assert inicios["initFrontcoverFileUpload"]["declaredMimeType"] == "image/jpeg"
+    # El PUT lleva el contenido y las cabeceras que exigió Thoth, y luego se completa.
+    assert [c for _, c, _ in s3.subidas] == [p.read_bytes() for p in archivos.values()]
+    assert all(h == {"Content-Type": "x"} for _, _, h in s3.subidas)
+    assert len([n for n, _ in thoth.mutaciones if n == "completeFileUpload"]) == 3
+    assert set(informe.archivos) == {"PDF", "EPUB", "tapa"}
+    assert informe.archivos["tapa"].startswith("https://cdn.thoth.pub/")
+
+
+def test_simular_lista_la_subida_sin_subir(datos, archivos) -> None:
+    thoth, s3 = ThothFalso(), S3Falso()
+    informe = enviar_a_thoth(
+        datos, ClienteThoth(None, thoth, s3), SELLO, simular=True, archivos=archivos
+    )
+    assert s3.subidas == [] and thoth.mutaciones == []
+    assert any(p.startswith("subir tapa: tapa.jpg") for p in informe.pasos)
+
+
+def test_tapa_que_no_es_jpeg_frena_antes_de_crear_nada(datos, archivos, tmp_path) -> None:
+    falsa = tmp_path / "tapa.jpg"
+    falsa.write_bytes(b"\x89PNG no es jpeg")
+    thoth = ThothFalso()
+    with pytest.raises(ErrorThoth, match="JPEG"):
+        enviar_a_thoth(datos, ClienteThoth("ok", thoth), SELLO, archivos={"tapa": falsa})
+    assert thoth.mutaciones == []
+
+
+def test_archivo_que_no_existe_frena_antes_de_crear_nada(datos, tmp_path) -> None:
+    thoth = ThothFalso()
+    with pytest.raises(ErrorThoth, match="No existe"):
+        enviar_a_thoth(
+            datos, ClienteThoth("ok", thoth), SELLO, archivos={"PDF": tmp_path / "no.pdf"}
+        )
+    assert thoth.mutaciones == []
+
+
+def test_si_s3_rechaza_la_obra_queda_y_se_avisa(datos, archivos) -> None:
+    thoth = ThothFalso()
+    informe = enviar_a_thoth(
+        datos, ClienteThoth("ok", thoth, S3Falso(codigo=403)), SELLO, archivos=archivos
+    )
+    assert informe.work_id and informe.archivos == {}
+    assert sum("No se pudo subir" in a and "HTTP 403" in a for a in informe.avisos) == 3

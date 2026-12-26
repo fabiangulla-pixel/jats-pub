@@ -30,6 +30,7 @@ from jats_pub.entorno import localizar_pandoc
 from jats_pub.estilos import ruta_csl
 from jats_pub.libros.cargar import leer_pieza
 from jats_pub.libros.citas import formatear_referencia
+from jats_pub.libros.indice import filtro_lua
 from jats_pub.libros.modelos import PIEZAS_GENERADAS, Libro, Pieza, TipoPieza
 from jats_pub.licencias import url_licencia
 from jats_pub.modelos.autor import Autor, RolContribuyente
@@ -51,6 +52,7 @@ _ELEMENTO_POR_TIPO = {
     TipoPieza.SIGLAS: "glossary",
     TipoPieza.GLOSARIO: "glossary",
     TipoPieza.BIBLIOGRAFIA: "bibliography",
+    TipoPieza.INDICE: "index",
     TipoPieza.COLOFON: "colophon",
 }
 
@@ -254,7 +256,11 @@ _ID_BIBLIOGRAFIA = "jp-bibliografia-compuesta"
 
 
 def _convertir_piezas(
-    textos: dict[str, str], ruta_bib: Path, idioma: str, csl: Path | None
+    textos: dict[str, str],
+    ruta_bib: Path,
+    idioma: str,
+    csl: Path | None,
+    filtro_indice: str | None = None,
 ) -> dict[str, list]:
     """Convierte el Markdown de todas las piezas en UNA pasada de Pandoc y
     devuelve, por id de pieza, sus elementos DocBook (sin el titulo).
@@ -298,6 +304,11 @@ def _convertir_piezas(
             if csl is not None:
                 orden += ["--csl", str(csl)]
         orden += ["--lua-filter", str(filtro)]
+        if filtro_indice:
+            # Marca los términos del índice analítico con <indexterm>.
+            ruta_indice = carpeta / "indice.lua"
+            ruta_indice.write_text(filtro_indice, encoding="utf-8")
+            orden += ["--lua-filter", str(ruta_indice)]
         resultado = subprocess.run(
             orden, capture_output=True, text=True, encoding="utf-8", check=False
         )
@@ -381,6 +392,9 @@ def _pieza(libro: Libro, pieza: Pieza, id_pieza: str, contenido: dict[str, list]
         _glosario(libro, elemento)
     elif pieza.tipo == TipoPieza.BIBLIOGRAFIA:
         _bibliografia(libro, elemento, contenido.get(_ID_BIBLIOGRAFIA, []))
+    elif pieza.tipo == TipoPieza.INDICE:
+        # Vacío a propósito: DocBook lo arma de los <indexterm> del texto.
+        pass
     else:
         for hijo in contenido.get(id_pieza, []):
             elemento.append(hijo)
@@ -406,7 +420,13 @@ def generar_docbook(libro: Libro, carpeta: Path) -> str:
     with tempfile.TemporaryDirectory(prefix="jats_pub_bib_") as temporal:
         ruta_bib = Path(temporal) / "referencias.bib"
         ruta_bib.write_text(referencias_a_bibtex(libro.referencias), encoding="utf-8")
-        contenido = _convertir_piezas(textos, ruta_bib, libro.idioma, ruta_csl(libro.estilo_cita))
+        contenido = _convertir_piezas(
+            textos,
+            ruta_bib,
+            libro.idioma,
+            ruta_csl(libro.estilo_cita),
+            filtro_lua(libro) if libro.indice else None,
+        )
 
     for nombre_parte, piezas in libro.partes():
         destino = raiz

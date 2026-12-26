@@ -164,11 +164,19 @@ lleva:
   **Thema** y **BISAC**, y colección.
 - **Financiamiento** del libro.
 - **Siglas y glosario**, con remisiones «véase».
+- **Índice analítico** (`indice:`): cada término con las formas en que
+  aparece en el texto (sin forma, se busca el término) y sus remisiones
+  «véase». Los términos se marcan solos donde aparecen, salvo en títulos,
+  citas, enlaces, siglas, glosario y bibliografía. Lo que el texto no deja
+  encontrar (un pronombre, una paráfrasis) se marca a mano con
+  `[ella]{.indice termino="Ostrom, Elinor"}`. La revisión avisa de los
+  términos que no aparecen en ninguna pieza.
 - **Bibliografía** y **estilo de cita** (`estilo_cita`): `apa` (por defecto),
   `iso690`, `iso690-numerico`, `ieee`, `vancouver` o `chicago`. El mismo
   estilo vale para la ficha de una revista.
 - **Piezas:** dedicatoria, prólogo, prefacio, introducción, capítulos (con su
-  parte), epílogo, apéndices, siglas, glosario, bibliografía y colofón. Cada
+  parte), epílogo, apéndices, siglas, glosario, bibliografía, índice
+  analítico y colofón. Cada
   pieza puede tener autores, DOI, resumen, financiamiento e idioma y título
   originales propios.
 
@@ -181,7 +189,10 @@ Salidas:
   abajo). La página de créditos
   sale de la ficha, con el ISBN rotulado por formato, y en el PDF va al reverso
   de la portada. Partes numeradas, siglas y glosario en párrafo francés con
-  raya, citas enlazadas a la bibliografía.
+  raya, citas enlazadas a la bibliografía. El índice analítico del PDF lleva
+  números de página (makeindex, orden alfabético español); en HTML y EPUB,
+  que no tienen páginas, enlaza a los capítulos donde aparece cada término.
+  En DocBook los términos van como `<indexterm>`.
 - **`crossref`:** depósito 5.5.0 del libro más un `content_item` por capítulo
   con DOI. Cada capítulo lleva solo las obras que cita su texto.
 - **`thoth`:** JSON con la forma de la API GraphQL de Thoth (obra, títulos y
@@ -201,9 +212,15 @@ Crea el libro como «de próxima aparición» con todos sus datos y cada capítu
 como obra hija. Antes de escribir revisa la ficha y frena si hay errores. Si
 ya hay una obra con el DOI del libro, no crea nada. Reutiliza las personas por
 ORCID y las instituciones por ROR o DOI de Funder, para no llenar Thoth de
-duplicados. Si algo falla a mitad de camino, dice qué obra quedó creada. La
-subida de la tapa, el PDF y el EPUB, y la actualización de una obra que ya
-existe, se hacen por ahora en la web de Thoth.
+duplicados. Si algo falla a mitad de camino, dice qué obra quedó creada.
+
+Después de crear la obra sube los archivos: el PDF (prefiere
+`salidas/libro_pdfa.pdf` sobre `salidas/libro.pdf`), el EPUB
+(`salidas/libro.epub`) y, si se indica, la tapa en JPEG. Cada uno se puede
+señalar a mano con `--pdf`, `--epub` y `--tapa`; `--sin-archivos` no sube
+ninguno. Los archivos se revisan antes de crear nada. Si una subida falla, la
+obra queda creada y el aviso dice qué subir en la web de Thoth. La
+actualización de una obra que ya existe se hace por ahora en la web.
 
 ### Validar EPUB y HTML
 
@@ -233,7 +250,7 @@ mismo reporte de validaciones que la CLI; y **Auditar JATS**, que audita uno o
 varios XML y guarda el informe en HTML o JSON; y **Libro**, que abre o crea
 la ficha de un libro y edita todo: datos, autores, siglas, glosario (con
 remisiones «véase» que siguen al término si se renombra o se borra),
-referencias (con la clave `@Clave` con que se citan), financiamiento y la lista
+índice analítico (con las mismas remisiones), referencias (con la clave `@Clave` con que se citan), financiamiento y la lista
 de piezas. «Revisar ficha» la valida en segundos sin componer, incluidas las
 citas del texto que no tienen referencia; «Generar libro» produce los formatos
 elegidos. El pipeline, la auditoría y la composición del libro corren en hilos

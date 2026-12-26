@@ -44,6 +44,7 @@ from jats_pub.gui.dialogos import (
     AutorDialog,
     FinanciadorDialog,
     GlosarioDialog,
+    IndiceDialog,
     ReferenciaDialog,
     SiglaDialog,
 )
@@ -218,7 +219,7 @@ class LibroWidget(QWidget):
             editor = ListaEditable(
                 describir=self._describir(lista),
                 editar=lambda entradas, indice, c=lista.clave: self._editar(c, entradas, indice),
-                quitar=logica.quitar_termino if lista.clave == "glosario" else None,
+                quitar=logica.quitar_termino if lista.clave in logica.CON_REMISIONES else None,
             )
             self.listas[lista.clave] = editor
             self.pestanias.addTab(editor, lista.titulo)
@@ -360,7 +361,7 @@ class LibroWidget(QWidget):
         otros = [
             e.get("termino", "")
             for i, e in enumerate(entradas)
-            if clave == "glosario" and i != indice
+            if clave in logica.CON_REMISIONES and i != indice
         ]
         nueva = self.abrir_dialogo(clave, actual, otros)
         if nueva is None:
@@ -369,7 +370,7 @@ class LibroWidget(QWidget):
         if indice is None:
             resultado.append(nueva)
             return resultado
-        if clave == "glosario":
+        if clave in logica.CON_REMISIONES:
             resultado = logica.renombrar_termino(resultado, actual["termino"], nueva["termino"])
         resultado[indice] = nueva
         return resultado
@@ -391,8 +392,9 @@ class LibroWidget(QWidget):
             "referencias": (ReferenciaDialog, "referencia"),
             "financiamiento": (FinanciadorDialog, "financiador"),
         }
-        if clave == "glosario":
-            dialogo = GlosarioDialog(modelo, otros_terminos=otros, parent=self)
+        if clave in logica.CON_REMISIONES:
+            clase = GlosarioDialog if clave == "glosario" else IndiceDialog
+            dialogo = clase(modelo, otros_terminos=otros, parent=self)
             obtener = dialogo.entrada
         else:
             clase, metodo = dialogos[clave]

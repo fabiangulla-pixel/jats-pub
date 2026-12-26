@@ -88,8 +88,11 @@
       <title>Dedicatoria</title>
     </info>
     <para>
-  A los pescadores de Puerto Berrío, que me enseñaron a leer el río.
-</para>
+    A los pescadores<indexterm>
+        <primary>Pesca</primary>
+      </indexterm> de
+    Puerto Berrío, que me enseñaron a leer el río.
+  </para>
   </dedication>
   <preface xml:id="prologo" role="prologo">
     <info>
@@ -105,14 +108,15 @@
       </authorgroup>
     </info>
     <para>
-  Pocos libros se atreven a escuchar a los ríos. Este lo hace con
-  paciencia y con rigor, y por eso merece una lectura atenta.
-</para>
+    Pocos libros se atreven a escuchar a los ríos. Este lo hace con
+    paciencia y con rigor, y por eso merece una lectura atenta.
+  </para>
     <para>
-  La autora vuelve sobre una pregunta que Fals Borda dejó abierta hace
-  décadas <link linkend="ref-FalsBorda1979">(Fals Borda
-  1979)</link>: ¿cómo se escribe la historia de quienes viven del agua?
-</para>
+    La autora vuelve sobre una pregunta que Fals Borda dejó abierta hace
+    décadas <link linkend="ref-FalsBorda1979">(Fals Borda,
+    1979)</link>: ¿cómo se escribe la historia de quienes viven del
+    agua?
+  </para>
   </preface>
   <preface xml:id="introduccion" role="introduccion">
     <info>
@@ -120,17 +124,20 @@
       <biblioid class="doi">10.5555/memorias-del-agua.intro</biblioid>
     </info>
     <para>
-  Los ríos de Colombia no son solo cauces: son calendarios, caminos y
-  archivos. Este libro parte de una idea sencilla: quien quiera entender
-  una comunidad ribereña tiene que entender primero su río.
-</para>
-    <section xml:id="introduccion-cómo-está-organizado-este-libro">
+    Los ríos de Colombia no son solo cauces: son calendarios, caminos y
+    archivos. Este libro parte de una idea sencilla: quien quiera
+    entender una comunidad ribereña tiene que entender primero su río.
+  </para>
+    <section xml:id="t-como-esta-organizado-este-libro">
       <title>Cómo está organizado este libro</title>
       <para>
-    La primera parte, <emphasis>El río grande</emphasis>, recorre el
-    Magdalena y la sabana. La segunda, <emphasis>Voces</emphasis>,
-    recoge testimonios orales.
-  </para>
+      La primera parte, <emphasis>El río grande</emphasis>, recorre el
+      Magdalena<indexterm>
+          <primary>Río Magdalena</primary>
+        </indexterm> y
+      la sabana. La segunda, <emphasis>Voces</emphasis>, recoge
+      testimonios orales.
+    </para>
     </section>
   </preface>
   <part xml:id="parte-el-rio-grande">
@@ -151,72 +158,105 @@
         </keywordset>
       </info>
       <para>
-  La ciénaga se llena con las lluvias y se vacía en la sequía. Ese pulso
-  marca el año de los pescadores, que esperan la subienda entre
-  diciembre y marzo.
-</para>
-      <section xml:id="capitulo-la-pesca-en-la-cienaga-el-calendario">
+    La ciénaga<indexterm>
+          <primary>Ciénaga</primary>
+        </indexterm> se llena
+    con las lluvias y se vacía en la sequía. Ese pulso marca el año de
+    los pescadores,<indexterm>
+          <primary>Pesca</primary>
+        </indexterm> que
+    esperan la
+    subienda<indexterm>
+          <primary>Subienda</primary>
+        </indexterm> entre
+    diciembre y marzo.
+  </para>
+      <section xml:id="t-el-calendario">
         <title>El calendario</title>
         <table>
-          <title>Calendario de pesca en la ciénaga</title>
+          <title>Calendario de
+      pesca<indexterm>
+              <primary>Pesca</primary>
+            </indexterm> en la
+      ciénaga<indexterm>
+              <primary>Ciénaga</primary>
+            </indexterm>
+          </title>
           <tgroup cols="2">
             <colspec align="left"/>
             <colspec align="left"/>
             <thead>
               <row>
                 <entry>
-            Mes
-          </entry>
+              Mes
+            </entry>
                 <entry>
-            Actividad
-          </entry>
+              Actividad
+            </entry>
               </row>
             </thead>
             <tbody>
               <row>
                 <entry>
-            Diciembre a marzo
-          </entry>
+              Diciembre a marzo
+            </entry>
                 <entry>
-            Subienda: pesca intensiva
-          </entry>
+              Subienda:<indexterm>
+                    <primary>Subienda</primary>
+                  </indexterm>
+              pesca<indexterm>
+                    <primary>Pesca</primary>
+                  </indexterm>
+              intensiva
+            </entry>
               </row>
               <row>
                 <entry>
-            Abril a junio
-          </entry>
+              Abril a junio
+            </entry>
                 <entry>
-            Reparación de redes
-          </entry>
+              Reparación de redes
+            </entry>
               </row>
               <row>
                 <entry>
-            Julio a noviembre
-          </entry>
+              Julio a noviembre
+            </entry>
                 <entry>
-            Pesca de subsistencia
-          </entry>
+              Pesca<indexterm>
+                    <primary>Pesca</primary>
+                  </indexterm> de
+              subsistencia
+            </entry>
               </row>
             </tbody>
           </tgroup>
         </table>
         <para>
-    La tabla resume lo que los pescadores describen como «el año del
-    agua».<footnote>
+      La tabla resume lo que los
+      pescadores<indexterm>
+            <primary>Pesca</primary>
+          </indexterm>
+      describen como «el año del agua».<footnote>
             <para>
-        Entrevistas realizadas en Puerto Berrío entre 2023 y 2025.
-      </para>
+          Entrevistas realizadas en Puerto Berrío entre 2023 y 2025.
+        </para>
           </footnote>
         </para>
       </section>
-      <section xml:id="capitulo-la-pesca-en-la-cienaga-el-oficio">
+      <section xml:id="t-el-oficio">
         <title>El oficio</title>
         <para>
-    El chinchorro exige trabajo colectivo, y la gestión de lo común
-    sigue reglas que Ostrom describió para otros contextos
-    <link linkend="ref-Ostrom1990">(Ostrom
-    1990)</link>.
-  </para>
+      El chinchorro<indexterm>
+            <primary>Chinchorro</primary>
+          </indexterm>
+      exige trabajo colectivo, y la gestión de lo común sigue reglas que
+      Ostrom<indexterm>
+            <primary>Ostrom, Elinor</primary>
+          </indexterm>
+      describió para otros contextos
+      <link linkend="ref-Ostrom1990">(Ostrom, 1990)</link>.
+    </para>
       </section>
     </chapter>
     <chapter xml:id="capitulo-conflictos-por-el-agua-en-la-sabana">
@@ -226,26 +266,34 @@
         <bibliomisc role="financiamiento">Universidad Católica de Colombia · https://ror.org/01scwqh06 · proyecto INV-2025-07</bibliomisc>
       </info>
       <para>
-  La sabana de Bogotá vive una disputa silenciosa por el agua. La CAR
-  concede permisos de captación que, en tiempo seco, superan lo que el
-  río puede dar.
-</para>
-      <section xml:id="capitulo-conflictos-por-el-agua-en-la-sabana-los-datos">
+    La sabana de Bogotá vive una disputa silenciosa por el agua. La CAR
+    concede permisos de captación que, en tiempo seco, superan lo que el
+    río puede dar.
+  </para>
+      <section xml:id="t-los-datos">
         <title>Los datos</title>
         <para>
-    Según los registros del IDEAM, el caudal medio del río Bogotá en
-    Villapinzón cayó de forma sostenida en la última década.
-  </para>
+      Según los registros del IDEAM, el caudal medio del río
+      Bogotá<indexterm>
+            <primary>Río Bogotá</primary>
+          </indexterm> en
+      Villapinzón cayó de forma sostenida en la última década.
+    </para>
       </section>
-      <section xml:id="capitulo-conflictos-por-el-agua-en-la-sabana-lo-que-está-en-juego">
+      <section xml:id="t-lo-que-esta-en-juego">
         <title>Lo que está en juego</title>
         <para>
-    El enfoque de la gestión integrada (IWRM) propone repartir el agua
-    entre todos sus usos, pero en la práctica los más débiles quedan al
-    final de la fila
-    <link linkend="ref-Escobar2010">(Escobar
-    2010)</link>.
-  </para>
+      El enfoque de la gestión
+      integrada<indexterm>
+            <primary>Gestión integrada del agua</primary>
+          </indexterm>
+      (IWRM)<indexterm>
+            <primary>Gestión integrada del agua</primary>
+          </indexterm>
+      propone repartir el agua entre todos sus usos, pero en la práctica
+      los más débiles quedan al final de la fila
+      <link linkend="ref-Escobar2010">(Escobar, 2010)</link>.
+    </para>
       </section>
     </chapter>
   </part>
@@ -260,19 +308,22 @@
         <bibliomisc role="titulo-original" xml:lang="en">The talking river</bibliomisc>
       </info>
       <para>
-  —El río habla —dice doña Rosa—, pero hay que saber callarse para
-  oírlo.
-</para>
+    —El río habla —dice doña Rosa—, pero hay que saber callarse para
+    oírlo.
+  </para>
       <para>
-  Este capítulo recoge testimonios de mujeres ribereñas del Magdalena
-  medio, grabados en inglés por una investigadora visitante y traducidos
-  al castellano.
-</para>
-      <section xml:id="capitulo-el-rio-que-habla-las-voces">
+    Este capítulo recoge testimonios de mujeres ribereñas del
+    Magdalena<indexterm>
+          <primary>Río Magdalena</primary>
+        </indexterm>
+    medio, grabados en inglés por una investigadora visitante y
+    traducidos al castellano.
+  </para>
+      <section xml:id="t-las-voces">
         <title>Las voces</title>
         <para>
-    Cada testimonio conserva el orden en que fue contado.
-  </para>
+      Cada testimonio conserva el orden en que fue contado.
+    </para>
       </section>
     </chapter>
   </part>
@@ -335,17 +386,32 @@
     <info>
       <title>Bibliografía</title>
     </info>
-    <bibliomixed xml:id="ref-FalsBorda1979">Fals Borda, Orlando. (1979). Historia doble de la Costa. Carlos Valencia Editores.</bibliomixed>
-    <bibliomixed xml:id="ref-Ostrom1990">Ostrom, Elinor. (1990). Governing the Commons. Cambridge University Press. https://doi.org/10.1017/CBO9780511807763</bibliomixed>
-    <bibliomixed xml:id="ref-Escobar2010">Escobar, Arturo. (2010). Territorios de diferencia. Envión Editores.</bibliomixed>
+    <bibliomixed xml:id="ref-Escobar2010">
+    Escobar, A. (2010). <emphasis>Territorios de diferencia</emphasis>.
+    Envión Editores.
+  </bibliomixed>
+    <bibliomixed xml:id="ref-FalsBorda1979">
+    Fals Borda, O. (1979). <emphasis>Historia doble de la
+    Costa</emphasis>. Carlos Valencia Editores.
+  </bibliomixed>
+    <bibliomixed xml:id="ref-Ostrom1990">
+    Ostrom, E. (1990). <emphasis>Governing the Commons</emphasis>.
+    Cambridge University Press.
+    <link xlink:href="https://doi.org/10.1017/CBO9780511807763">https://doi.org/10.1017/CBO9780511807763</link>
+    </bibliomixed>
   </bibliography>
+  <index xml:id="indice">
+    <info>
+      <title>Índice analítico</title>
+    </info>
+  </index>
   <colophon xml:id="colofon">
     <info>
       <title>Colofón</title>
     </info>
     <para>
-  Este libro se compuso con jats-pub a partir de una única fuente en
-  Markdown. Se terminó de producir en noviembre de 2026.
-</para>
+    Este libro se compuso con jats-pub a partir de una única fuente en
+    Markdown. Se terminó de producir en noviembre de 2026.
+  </para>
   </colophon>
 </book>

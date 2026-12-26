@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <doi_batch xmlns="http://www.crossref.org/schema/5.5.0" xmlns:jats="http://www.ncbi.nlm.nih.gov/JATS1" xmlns:fr="http://www.crossref.org/fundref.xsd" xmlns:ai="http://www.crossref.org/AccessIndicators.xsd" version="5.5.0">
   <head>
-    <doi_batch_id>jatspub_20261226002404</doi_batch_id>
-    <timestamp>20261226002404</timestamp>
+    <doi_batch_id>jatspub_20261226150553</doi_batch_id>
+    <timestamp>20261226150553</timestamp>
     <depositor>
       <depositor_name>Editorial Universidad Católica de Colombia</depositor_name>
       <email_address>editorial@example.org</email_address>

@@ -149,10 +149,11 @@ def test_pieza_traducida_acredita_al_traductor_del_libro() -> None:
 def test_cargar_libro_de_muestra() -> None:
     libro = cargar_libro(MUESTRA)
     assert libro.titulo == "Memorias del agua"
-    assert [p.tipo for p in libro.piezas][-4:] == [
+    assert [p.tipo for p in libro.piezas][-5:] == [
         TipoPieza.SIGLAS,
         TipoPieza.GLOSARIO,
         TipoPieza.BIBLIOGRAFIA,
+        TipoPieza.INDICE,
         TipoPieza.COLOFON,
     ]
 

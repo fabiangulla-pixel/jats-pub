@@ -386,8 +386,14 @@ def enviar_thoth(
     imprint: str = typer.Option(
         None, "--imprint", help="Id del sello en Thoth (por defecto, el de las credenciales)"
     ),
+    pdf: Path = typer.Option(None, "--pdf", help="PDF a subir (por defecto, el de salidas/)"),
+    epub: Path = typer.Option(None, "--epub", help="EPUB a subir (por defecto, el de salidas/)"),
+    tapa: Path = typer.Option(None, "--tapa", help="Tapa en JPEG"),
+    sin_archivos: bool = typer.Option(
+        False, "--sin-archivos", help="Crear la obra sin subir PDF, EPUB ni tapa"
+    ),
 ) -> None:
-    """Crea el libro y sus capítulos en Thoth por la API (revisa antes de enviar)."""
+    """Crea el libro y sus capítulos en Thoth por la API y sube PDF, EPUB y tapa."""
     from jats_pub.credenciales import CredencialFaltante, leer_todas, obtener
     from jats_pub.libros.cargar import LibroInvalido, cargar_libro
     from jats_pub.libros.thoth import generar_thoth, revisar_thoth
@@ -423,9 +429,28 @@ def enviar_thoth(
     elif not imprint:
         imprint = "00000000-0000-4000-8000-000000000000"  # basta para simular
 
+    archivos: dict[str, Path] = {}
+    if not sin_archivos:
+        # Lo que se indica se usa tal cual (si falta, lo frena la revisión);
+        # si no, el primero que exista en salidas/, con el PDF/A primero.
+        salidas = ficha.parent / "salidas"
+        por_defecto = {
+            "PDF": [salidas / f"{ficha.stem}_pdfa.pdf", salidas / f"{ficha.stem}.pdf"],
+            "EPUB": [salidas / f"{ficha.stem}.epub"],
+            "tapa": [],
+        }
+        for tipo, indicada in (("PDF", pdf), ("EPUB", epub), ("tapa", tapa)):
+            elegida = indicada or next((r for r in por_defecto[tipo] if r.is_file()), None)
+            if elegida is not None:
+                archivos[tipo] = elegida
+        for tipo, ruta in archivos.items():
+            typer.echo(f"[thoth] {tipo} a subir: {ruta}")
+
     datos = generar_thoth(libro, ficha.parent)
     try:
-        informe = enviar_a_thoth(datos, ClienteThoth(token), imprint, simular=simular)
+        informe = enviar_a_thoth(
+            datos, ClienteThoth(token), imprint, simular=simular, archivos=archivos
+        )
     except ErrorThoth as error:
         typer.echo(f"[thoth] {error}")
         raise typer.Exit(code=1) from error
@@ -440,6 +465,8 @@ def enviar_thoth(
             f"[thoth] Creado: {informe.url_obra} ({len(informe.capitulos)} capítulos). "
             "Queda como «de próxima aparición»: el paso a publicado se hace en Thoth."
         )
+        for tipo, url in informe.archivos.items():
+            typer.echo(f"[thoth] {tipo} subido: {url}")
 
 
 if __name__ == "__main__":

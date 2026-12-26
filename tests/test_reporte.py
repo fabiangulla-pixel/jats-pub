@@ -24,7 +24,7 @@ def test_jats_invalido_marca_fallo_y_lista_errores() -> None:
         validacion_jats=ResultadoValidacion(valido=False, errores=["falta journal-meta"])
     )
     lineas = lineas_reporte(resultado)
-    assert "[jats] INVALIDO:" in lineas
+    assert "[jats] INVÁLIDO:" in lineas
     assert "  - falta journal-meta" in lineas
     assert hubo_fallo(resultado)
 

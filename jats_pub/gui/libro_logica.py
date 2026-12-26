@@ -20,9 +20,12 @@ from pydantic import ValidationError
 from jats_pub.canonico.bibliografia import claves_bibtex
 from jats_pub.estilos import ESTILOS
 from jats_pub.libros.cargar import leer_pieza
+from jats_pub.libros.docbook import ids_de_piezas
+from jats_pub.libros.indice import terminos_sin_aparicion
 from jats_pub.libros.modelos import (
     Encuadernacion,
     EntradaGlosario,
+    EntradaIndice,
     Libro,
     Sigla,
     TipoLibro,
@@ -207,6 +210,15 @@ def _describir_glosario(d: dict) -> str:
     return texto
 
 
+def _describir_indice(d: dict) -> str:
+    texto = d.get("termino", "")
+    if d.get("formas"):
+        texto += f" ({'; '.join(d['formas'])})"
+    if d.get("vease"):
+        texto += f" → véase {', '.join(d['vease'])}"
+    return texto
+
+
 def _describir_referencia(d: dict) -> str:
     return f"{d.get('autores', '')} ({d.get('anio', '')}). {d.get('titulo', '')}"
 
@@ -222,9 +234,14 @@ LISTAS: tuple[Lista, ...] = (
     Lista("autores", "Autores", Autor, _describir_autor),
     Lista("siglas", "Siglas", Sigla, _describir_sigla),
     Lista("glosario", "Glosario", EntradaGlosario, _describir_glosario),
+    Lista("indice", "Índice", EntradaIndice, _describir_indice),
     Lista("referencias", "Referencias", Referencia, _describir_referencia),
     Lista("financiamiento", "Financiamiento", Financiador, _describir_financiador),
 )
+
+
+# Listas cuyas entradas remiten unas a otras por el término («véase»).
+CON_REMISIONES = frozenset({"glosario", "indice"})
 
 
 def entrada_a_dict(modelo) -> dict:
@@ -331,6 +348,10 @@ def informe_revision(ficha: dict, carpeta: Path | None) -> list[str]:
     lineas += [f"  - {p}" for p in problemas]
     if carpeta is not None:
         lineas += [f"  - {p}" for p in citas_sin_referencia(libro, carpeta)]
+        lineas += [
+            f"  - aviso: el término del índice «{t}» no aparece en el texto"
+            for t in terminos_sin_aparicion(libro, carpeta, ids_de_piezas(libro))
+        ]
     revision = revisar_thoth(libro)
     lineas.append("Thoth: apto para enviar" if revision.apto else "Thoth: NO apto")
     lineas += [f"  - ERROR: {e}" for e in revision.errores]

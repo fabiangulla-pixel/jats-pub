@@ -117,7 +117,7 @@ def test_armar_proyecto_pdfa_escribe_xmpdata_para_el_jobname_de_quarto(
 ) -> None:
     destino = armar_proyecto(libro, CARPETA, tmp_path, para_pdf=True, pdfa=True)
     config = yaml.safe_load((destino / "_quarto.yml").read_text(encoding="utf-8"))
-    assert config["format"]["pdf"]["include-in-header"] == "pdfa_header.tex"
+    assert config["format"]["pdf"]["include-in-header"][0] == "pdfa_header.tex"
     assert "pdfx" in (destino / "pdfa_header.tex").read_text(encoding="utf-8")
     # Quarto compila index.tex en un proyecto book: sin index.xmpdata el PDF
     # sale válido pero sin título ni autor.

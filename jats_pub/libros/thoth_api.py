@@ -20,15 +20,26 @@ Las mutaciones necesitan un token personal de Thoth, guardado con
 
 from __future__ import annotations
 
+import hashlib
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import requests
 
 URL_API = "https://api.thoth.pub/graphql"
 
 Transporte = Callable[[str, dict, str | None], dict]
+# (url, contenido, cabeceras) -> código HTTP
+Subidor = Callable[[str, bytes, dict[str, str]], int]
+
+# Qué se puede subir y cómo lo declara Thoth (mime, extensión).
+TIPOS_ARCHIVO = {
+    "PDF": ("application/pdf", "pdf"),
+    "EPUB": ("application/epub+zip", "epub"),
+    "tapa": ("image/jpeg", "jpg"),
+}
 
 
 class ErrorThoth(RuntimeError):
@@ -46,6 +57,8 @@ class InformeEnvio:
     avisos: list[str] = field(default_factory=list)
     work_id: str | None = None
     capitulos: list[str] = field(default_factory=list)
+    publicaciones: dict[str, str] = field(default_factory=dict)  # tipo -> id
+    archivos: dict[str, str] = field(default_factory=dict)  # tipo -> URL pública
 
     @property
     def url_obra(self) -> str | None:
@@ -67,10 +80,51 @@ def _transporte_requests(consulta: str, variables: dict, token: str | None) -> d
         ) from error
 
 
+def _subidor_requests(url: str, contenido: bytes, cabeceras: dict[str, str]) -> int:
+    return requests.put(url, data=contenido, headers=cabeceras, timeout=600).status_code
+
+
 class ClienteThoth:
-    def __init__(self, token: str | None, transporte: Transporte | None = None) -> None:
+    def __init__(
+        self,
+        token: str | None,
+        transporte: Transporte | None = None,
+        subidor: Subidor | None = None,
+    ) -> None:
         self._token = token
         self._transporte = transporte or _transporte_requests
+        self._subidor = subidor or _subidor_requests
+
+    def subir_archivo(self, tipo: str, entidad_id: str, ruta: Path) -> str:
+        """Sube un archivo en los tres pasos de Thoth (pedir URL firmada con el
+        SHA-256, PUT a S3, completar). Devuelve la URL pública."""
+        mime, extension = TIPOS_ARCHIVO[tipo]
+        contenido = ruta.read_bytes()
+        datos = {
+            "declaredMimeType": mime,
+            "declaredExtension": extension,
+            "declaredSha256": hashlib.sha256(contenido).hexdigest(),
+        }
+        if tipo == "tapa":
+            mutacion, datos["workId"] = "initFrontcoverFileUpload", entidad_id
+            entrada = "NewFrontcoverFileUpload"
+        else:
+            mutacion, datos["publicationId"] = "initPublicationFileUpload", entidad_id
+            entrada = "NewPublicationFileUpload"
+        inicio = self.ejecutar(
+            f"mutation($data: {entrada}!) {{ {mutacion}(data: $data) "
+            "{ fileUploadId uploadUrl uploadHeaders { name value } } }",
+            {"data": datos},
+        )[mutacion]
+        cabeceras = {c["name"]: c["value"] for c in inicio.get("uploadHeaders") or []}
+        codigo = self._subidor(inicio["uploadUrl"], contenido, cabeceras)
+        if not 200 <= codigo < 300:
+            raise ErrorThoth(f"El almacenamiento de Thoth rechazó {ruta.name} (HTTP {codigo})")
+        final = self.ejecutar(
+            "mutation($data: CompleteFileUpload!) { completeFileUpload(data: $data) { cdnUrl } }",
+            {"data": {"fileUploadId": inicio["fileUploadId"]}},
+        )
+        return final["completeFileUpload"]["cdnUrl"]
 
     def ejecutar(self, consulta: str, variables: dict | None = None) -> dict:
         respuesta = self._transporte(consulta, variables or {}, self._token)
@@ -213,11 +267,13 @@ class _Envio:
                 f"{datos['languageCode']} {datos['languageRelation']}",
             )
         for datos in obra.get("publications", []):
-            self.crear(
+            publicacion = self.crear(
                 "createPublication",
                 {**datos, "workId": work_id},
                 f"{datos['publicationType']} {datos.get('isbn', 'sin ISBN')}",
             )
+            if work_id == self.informe.work_id:
+                self.informe.publicaciones[datos["publicationType"]] = publicacion
         for datos in obra.get("subjects", []):
             self.crear(
                 "createSubject",
@@ -263,8 +319,57 @@ class _Envio:
 _UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
 
 
+def revisar_archivos(archivos: dict[str, Path]) -> list[str]:
+    """Errores de los archivos a subir, antes de tocar Thoth."""
+    errores = []
+    for tipo, ruta in archivos.items():
+        if tipo not in TIPOS_ARCHIVO:
+            errores.append(f"Tipo de archivo desconocido: {tipo}")
+        elif not ruta.is_file():
+            errores.append(f"No existe el archivo {tipo}: {ruta}")
+        elif ruta.suffix.lower().lstrip(".") not in (
+            ("jpg", "jpeg") if tipo == "tapa" else (TIPOS_ARCHIVO[tipo][1],)
+        ):
+            errores.append(f"El archivo {tipo} no tiene la extensión esperada: {ruta.name}")
+        elif tipo == "tapa" and ruta.read_bytes()[:3] != b"\xff\xd8\xff":
+            errores.append(f"La tapa debe ser una imagen JPEG (Thoth no acepta otra): {ruta.name}")
+    return errores
+
+
+def _subir(envio: _Envio, cliente: ClienteThoth, archivos: dict[str, Path], datos: dict) -> None:
+    informe = envio.informe
+    for tipo, ruta in archivos.items():
+        if tipo == "tapa":
+            destino = informe.work_id
+        else:
+            destino = informe.publicaciones.get(tipo)
+            if destino is None:
+                informe.avisos.append(
+                    f"No se subió {ruta.name}: la ficha no tiene publicación {tipo}."
+                )
+                continue
+        informe.pasos.append(f"subir {tipo}: {ruta.name} ({ruta.stat().st_size} bytes)")
+        if informe.simulado:
+            continue
+        try:
+            informe.archivos[tipo] = cliente.subir_archivo(tipo, destino, ruta)
+        except ErrorThoth as error:
+            informe.avisos.append(
+                f"No se pudo subir {ruta.name}: {error}. La obra ya está creada: súbelo en la "
+                "web de Thoth."
+            )
+    if archivos and not datos["work"].get("doi"):
+        informe.avisos.append(
+            "El libro no tiene DOI: Thoth ubica los archivos por DOI y podría rechazarlos."
+        )
+
+
 def enviar_a_thoth(
-    datos: dict, cliente: ClienteThoth, imprint_id: str, simular: bool = False
+    datos: dict,
+    cliente: ClienteThoth,
+    imprint_id: str,
+    simular: bool = False,
+    archivos: dict[str, Path] | None = None,
 ) -> InformeEnvio:
     """Crea en Thoth el libro y sus capítulos descritos en `datos`.
 
@@ -276,6 +381,9 @@ def enviar_a_thoth(
             "El JSON no es un depósito Thoth de jats-pub versión 2: vuelve a generarlo con "
             "jats-pub libro … -f thoth"
         )
+    archivos = archivos or {}
+    if errores := revisar_archivos(archivos):
+        raise ErrorThoth("No se envía nada: " + "; ".join(errores))
     if not _UUID_RE.match(imprint_id or ""):
         raise ErrorThoth(
             f"El id del sello (imprint) no es un UUID: {imprint_id!r}. Está en la web de Thoth, "
@@ -319,4 +427,5 @@ def enviar_a_thoth(
             else " No llegó a crearse la obra."
         )
         raise ErrorThoth(f"{error}.{hecho}") from error
+    _subir(envio, cliente, archivos, datos)
     return envio.informe

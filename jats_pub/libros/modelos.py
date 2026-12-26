@@ -58,11 +58,17 @@ class TipoPieza(StrEnum):
     SIGLAS = "siglas"
     GLOSARIO = "glosario"
     BIBLIOGRAFIA = "bibliografia"
+    INDICE = "indice"
     COLOFON = "colofon"
 
 
 # Piezas que la aplicacion arma sola desde la ficha: no tienen archivo propio.
-PIEZAS_GENERADAS = {TipoPieza.SIGLAS, TipoPieza.GLOSARIO, TipoPieza.BIBLIOGRAFIA}
+PIEZAS_GENERADAS = {
+    TipoPieza.SIGLAS,
+    TipoPieza.GLOSARIO,
+    TipoPieza.BIBLIOGRAFIA,
+    TipoPieza.INDICE,
+}
 
 # Piezas con contenido o autoria propia: son las que van a Crossref y a Thoth
 # como capitulo (gbpublisher deja fuera dedicatoria, listas e indices).
@@ -84,6 +90,7 @@ TITULO_POR_DEFECTO = {
     TipoPieza.SIGLAS: "Lista de siglas",
     TipoPieza.GLOSARIO: "Glosario",
     TipoPieza.BIBLIOGRAFIA: "Bibliografía",
+    TipoPieza.INDICE: "Índice analítico",
     TipoPieza.COLOFON: "Colofón",
 }
 
@@ -129,6 +136,34 @@ class EntradaGlosario(BaseModel):
     definicion: str
     # Remisiones a otras entradas del glosario («véase»).
     vease: list[str] = []
+
+
+class EntradaIndice(BaseModel):
+    """Término del índice analítico. Se marca solo en el texto donde aparece
+    alguna de sus formas (sin distinguir mayúsculas); sin formas, se busca el
+    término mismo. Se puede marcar a mano con [texto]{.indice termino="X"}."""
+
+    termino: str
+    formas: list[str] = []
+    # Remisiones a otras entradas del índice («véase»).
+    vease: list[str] = []
+
+    @field_validator("termino")
+    @classmethod
+    def _termino(cls, valor: str) -> str:
+        valor = valor.strip()
+        if not valor:
+            raise ValueError("El término del índice está vacío")
+        return valor
+
+    @field_validator("formas")
+    @classmethod
+    def _formas(cls, valor: list[str]) -> list[str]:
+        return [f.strip() for f in valor if f.strip()]
+
+    @property
+    def formas_buscadas(self) -> list[str]:
+        return self.formas or [self.termino]
 
 
 class Coleccion(BaseModel):
@@ -236,6 +271,7 @@ class Libro(BaseModel):
     estilo_cita: str = "apa"
     siglas: list[Sigla] = []
     glosario: list[EntradaGlosario] = []
+    indice: list[EntradaIndice] = []
     piezas: list[Pieza]
     depositante_nombre: str | None = None
     depositante_email: str | None = None
@@ -340,11 +376,25 @@ class Libro(BaseModel):
                         f"El glosario remite de {entrada.termino!r} a {destino!r}, "
                         "que no es una entrada del glosario"
                     )
+        vistos: set[str] = set()
+        for entrada in self.indice:
+            if entrada.termino.lower() in vistos:
+                raise ValueError(f"El término {entrada.termino!r} está repetido en el índice")
+            vistos.add(entrada.termino.lower())
+        for entrada in self.indice:
+            for destino in entrada.vease:
+                if destino.lower() not in vistos:
+                    raise ValueError(
+                        f"El índice remite de {entrada.termino!r} a {destino!r}, "
+                        "que no es un término del índice"
+                    )
         tipos = [p.tipo for p in self.piezas]
         if TipoPieza.SIGLAS in tipos and not self.siglas:
             raise ValueError("Hay una pieza 'siglas' pero la lista de siglas está vacía")
         if TipoPieza.GLOSARIO in tipos and not self.glosario:
             raise ValueError("Hay una pieza 'glosario' pero el glosario está vacío")
+        if TipoPieza.INDICE in tipos and not self.indice:
+            raise ValueError("Hay una pieza 'indice' pero el índice analítico está vacío")
         return self
 
     @property
