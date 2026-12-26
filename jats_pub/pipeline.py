@@ -20,6 +20,7 @@ from jats_pub.canonico.pdfa import ResultadoValidacionPdfa, generar_pdfa, valida
 from jats_pub.canonico.render import renderizar_a_archivo, renderizar_jats
 from jats_pub.canonico.validar import ResultadoValidacion, validar_contra_jats_archiving
 from jats_pub.entorno import localizar_xsd_jats_archiving
+from jats_pub.estilos import ruta_csl
 from jats_pub.indexadores.crossref import (
     ResultadoValidacionCrossref,
     generar_deposito,
@@ -36,6 +37,7 @@ from jats_pub.metadatos import cargar_metadatos
 from jats_pub.normalizador_word.convertir import docx_a_markdown
 from jats_pub.normalizador_word.limpieza import ReporteLimpieza, limpiar_markdown
 from jats_pub.normalizador_word.secciones import extraer_cuerpo
+from jats_pub.validadores_web import ResultadoValidacionWeb, validar_epub, validar_html
 
 FORMATOS_VALIDOS = (
     "jats",
@@ -64,6 +66,8 @@ class ResultadoPipeline:
     validacion_crossref: ResultadoValidacionCrossref | None = None
     validacion_doaj: ResultadoValidacionDoaj | None = None
     validacion_pdfa: ResultadoValidacionPdfa | None = None
+    validacion_epub: ResultadoValidacionWeb | None = None
+    validacion_html: ResultadoValidacionWeb | None = None
     chequeo_scielo: ResultadoScielo | None = None
     chequeo_redalyc: ResultadoRedalyc | None = None
     chequeo_calidad: ResultadoCalidad | None = None
@@ -98,6 +102,7 @@ def procesar_articulo(
     carpeta_salidas.mkdir(parents=True, exist_ok=True)
     base = ruta_docx.stem
 
+    csl = ruta_csl(revista.estilo_cita)
     ruta_bib: Path | None = None
     if articulo.referencias:
         ruta_bib = carpeta_salidas / f"{base}.bib"
@@ -113,6 +118,8 @@ def procesar_articulo(
             articulo,
             cuerpo,
             ruta_bib=ruta_bib.name if ruta_bib else None,
+            csl=csl,
+            idioma=revista.idioma,
             formato="jats_archiving",
         )
         jats_borrador = renderizar_jats(qmd_jats, ruta_bib=ruta_bib)
@@ -149,7 +156,12 @@ def procesar_articulo(
 
     if "pdf" in formatos:
         qmd_pdf = construir_qmd(
-            articulo, cuerpo, ruta_bib=ruta_bib.name if ruta_bib else None, formato="pdf"
+            articulo,
+            cuerpo,
+            ruta_bib=ruta_bib.name if ruta_bib else None,
+            csl=csl,
+            idioma=revista.idioma,
+            formato="pdf",
         )
         resultado.salidas["pdf"] = renderizar_a_archivo(
             qmd_pdf, "pdf", carpeta_salidas / f"{base}.pdf", ruta_bib=ruta_bib
@@ -162,13 +174,19 @@ def procesar_articulo(
             carpeta_salidas / f"{base}_pdfa.pdf",
             ruta_bib=ruta_bib,
             idioma=f"{revista.idioma}-CO" if revista.idioma == "es" else revista.idioma,
+            csl=csl,
         )
         resultado.validacion_pdfa = validar_pdfa(ruta_pdfa)
         resultado.salidas["pdfa"] = ruta_pdfa
 
     if "html" in formatos:
         qmd_html = construir_qmd(
-            articulo, cuerpo, ruta_bib=ruta_bib.name if ruta_bib else None, formato="html"
+            articulo,
+            cuerpo,
+            ruta_bib=ruta_bib.name if ruta_bib else None,
+            csl=csl,
+            idioma=revista.idioma,
+            formato="html",
         )
         ruta_html = renderizar_a_archivo(
             qmd_html, "html", carpeta_salidas / f"{base}.html", ruta_bib=ruta_bib
@@ -178,14 +196,22 @@ def procesar_articulo(
         )
         ruta_html.write_text(html_con_metadatos, encoding="utf-8")
         resultado.salidas["html"] = ruta_html
+        # Se valida ya con los metadatos inyectados: también se revisa lo nuestro.
+        resultado.validacion_html = validar_html(ruta_html)
 
     if "epub" in formatos:
         qmd_epub = construir_qmd(
-            articulo, cuerpo, ruta_bib=ruta_bib.name if ruta_bib else None, formato="epub"
+            articulo,
+            cuerpo,
+            ruta_bib=ruta_bib.name if ruta_bib else None,
+            csl=csl,
+            idioma=revista.idioma,
+            formato="epub",
         )
         resultado.salidas["epub"] = renderizar_a_archivo(
             qmd_epub, "epub", carpeta_salidas / f"{base}.epub", ruta_bib=ruta_bib
         )
+        resultado.validacion_epub = validar_epub(resultado.salidas["epub"])
 
     if "crossref" in formatos:
         deposito = generar_deposito(revista, articulo)

@@ -1,0 +1,6 @@
+Estilos de cita CSL del repositorio oficial Citation Style Language:
+https://github.com/citation-style-language/styles (copiados el 25-dic-2026).
+
+Licencia: Creative Commons Atribución-CompartirIgual 3.0
+(http://creativecommons.org/licenses/by-sa/3.0/). Cada archivo conserva sus
+autores y su licencia en el bloque <info>. Se distribuyen sin modificaciones.

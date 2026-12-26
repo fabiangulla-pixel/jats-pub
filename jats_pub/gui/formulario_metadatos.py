@@ -42,6 +42,29 @@ from jats_pub.modelos.referencia import Referencia
 from jats_pub.modelos.revista import Revista
 
 
+def preguntar_cambios_sin_guardar(padre: QWidget) -> QMessageBox.StandardButton:
+    """Guardar / Descartar / Cancelar. Funcion aparte para poder sustituirla
+    en las pruebas (offscreen no hay quien pulse el boton).
+    """
+    return QMessageBox.question(
+        padre,
+        "jats-pub",
+        "Hay cambios sin guardar en los metadatos.\n¿Quieres guardarlos?",
+        QMessageBox.StandardButton.Save
+        | QMessageBox.StandardButton.Discard
+        | QMessageBox.StandardButton.Cancel,
+        QMessageBox.StandardButton.Save,
+    )
+
+
+def confirmar_descartar(formulario: "MetadatosFormWidget") -> bool:
+    """True si se puede seguir: se guardo o se eligio descartar."""
+    respuesta = preguntar_cambios_sin_guardar(formulario)
+    if respuesta == QMessageBox.StandardButton.Save:
+        return formulario.guardar_cambios()
+    return respuesta == QMessageBox.StandardButton.Discard
+
+
 def _fila(etiqueta: str, campo: QWidget) -> QWidget:
     fila = QWidget()
     layout = QHBoxLayout(fila)
@@ -91,6 +114,11 @@ class MetadatosFormWidget(QWidget):
         layout.addWidget(self._grupo_autores())
         layout.addWidget(self._grupo_financiamiento())
         layout.addWidget(self._grupo_referencias())
+
+        # Estado de referencia para saber si hay cambios sin guardar: se
+        # compara una instantanea de todos los campos en vez de escuchar
+        # cada senial (un campo nuevo sin conectar quedaria fuera del aviso).
+        self._instantanea_guardada = self._instantanea()
 
     # -- Revista ----------------------------------------------------------
 
@@ -452,6 +480,33 @@ class MetadatosFormWidget(QWidget):
         )
         return revista, articulo
 
+    def _instantanea(self) -> tuple:
+        return (
+            tuple(sorted(self._campos_revista().items())),
+            tuple(sorted(self._campos_articulo().items())),
+            str(self.a_tipo.currentData()),
+            tuple(repr(a.model_dump()) for a in self._autores),
+            tuple(repr(r.model_dump()) for r in self._referencias),
+            tuple(repr(f.model_dump()) for f in self._financiadores),
+        )
+
+    def hay_cambios_sin_guardar(self) -> bool:
+        return self._instantanea() != self._instantanea_guardada
+
+    def marcar_guardado(self) -> None:
+        self._instantanea_guardada = self._instantanea()
+
+    def guardar_cambios(self) -> bool:
+        """Guarda en el ultimo YAML usado o pregunta donde. True si guardo."""
+        if self._ultima_ruta is None:
+            return self._guardar_yaml() is not None
+        try:
+            self.guardar_metadatos(self._ultima_ruta)
+        except Exception as error:
+            QMessageBox.warning(self, "jats-pub", self._mensaje_error_metadatos(error))
+            return False
+        return True
+
     def cargar_metadatos(self, ruta: Path) -> None:
         from jats_pub.metadatos import cargar_metadatos
 
@@ -459,6 +514,7 @@ class MetadatosFormWidget(QWidget):
         self._volcar_revista(revista)
         self._volcar_articulo(articulo)
         self._ultima_ruta = ruta
+        self.marcar_guardado()
 
     def guardar_metadatos(self, ruta: Path) -> None:
         revista, articulo = self.construir_modelos()
@@ -468,6 +524,7 @@ class MetadatosFormWidget(QWidget):
         }
         ruta.write_text(yaml.dump(contenido, allow_unicode=True, sort_keys=False), encoding="utf-8")
         self._ultima_ruta = ruta
+        self.marcar_guardado()
 
     def _mensaje_error_metadatos(self, error: Exception) -> str:
         if isinstance(error, CampoRequerido | FechaInvalida):
@@ -477,6 +534,8 @@ class MetadatosFormWidget(QWidget):
         return str(error)
 
     def _cargar_yaml(self) -> None:
+        if self.hay_cambios_sin_guardar() and not confirmar_descartar(self):
+            return
         ruta_texto, _ = QFileDialog.getOpenFileName(
             self, "Cargar metadatos", "", "YAML (*.yaml *.yml)"
         )

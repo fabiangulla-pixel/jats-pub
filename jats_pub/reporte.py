@@ -6,6 +6,7 @@ de formato -- un solo lugar que sabe interpretar cada validacion/chequeo.
 
 from jats_pub.auditor import lineas_informe
 from jats_pub.pipeline import ResultadoPipeline
+from jats_pub.validadores_web import falla, lineas_validacion_web
 
 
 def lineas_reporte(resultado: ResultadoPipeline) -> list[str]:
@@ -50,6 +51,11 @@ def lineas_reporte(resultado: ResultadoPipeline) -> list[str]:
             lineas.append("[pdfa] VALIDO PDF/A-2b (veraPDF)")
         else:
             lineas.append(f"[pdfa] INVALIDO:\n  {resultado.validacion_pdfa.detalle}")
+
+    if resultado.validacion_html is not None:
+        lineas += lineas_validacion_web(resultado.validacion_html, "html")
+    if resultado.validacion_epub is not None:
+        lineas += lineas_validacion_web(resultado.validacion_epub, "epub")
 
     if resultado.chequeo_scielo is not None:
         if resultado.chequeo_scielo.valido:
@@ -111,5 +117,7 @@ def hubo_fallo(resultado: ResultadoPipeline) -> bool:
             resultado.validacion_pdfa is not None and not resultado.validacion_pdfa.valido,
             resultado.chequeo_scielo is not None and not resultado.chequeo_scielo.valido,
             resultado.auditoria is not None and not resultado.auditoria.apto,
+            falla(resultado.validacion_html),
+            falla(resultado.validacion_epub),
         ]
     )

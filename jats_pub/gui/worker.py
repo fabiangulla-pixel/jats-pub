@@ -45,3 +45,33 @@ class PipelineWorker(QThread):
             self.fallo.emit(str(error))
             return
         self.terminado.emit(resultado)
+
+
+class LibroWorker(QThread):
+    """Igual que PipelineWorker, para `procesar_libro`: componer un libro con
+    Quarto tarda de segundos a minutos (la primera vez TinyTeX baja paquetes)."""
+
+    terminado = Signal(object)  # ResultadoLibro
+    fallo = Signal(str)
+
+    def __init__(
+        self,
+        ficha: Path,
+        salidas: Path,
+        formatos: tuple[str, ...],
+        parent: QObject | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self._ficha = ficha
+        self._salidas = salidas
+        self._formatos = formatos
+
+    def run(self) -> None:
+        from jats_pub.libros.pipeline_libro import procesar_libro
+
+        try:
+            resultado = procesar_libro(self._ficha, self._salidas, formatos=self._formatos)
+        except Exception as error:  # se reporta en la GUI, no se propaga al hilo Qt
+            self.fallo.emit(str(error))
+            return
+        self.terminado.emit(resultado)

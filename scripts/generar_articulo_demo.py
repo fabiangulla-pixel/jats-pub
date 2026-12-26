@@ -50,8 +50,10 @@ def construir_documento() -> Document:
         "discuten implicaciones para el diseno de intervenciones en bienestar "
         "universitario."
     )
-    doc.add_paragraph("Palabras clave: bienestar psicologico, redes sociales, "
-                       "estudiantes universitarios, Colombia, Escala de Ryff.")
+    doc.add_paragraph(
+        "Palabras clave: bienestar psicologico, redes sociales, "
+        "estudiantes universitarios, Colombia, Escala de Ryff."
+    )
 
     doc.add_heading("Abstract", level=2)
     doc.add_paragraph(
@@ -64,8 +66,10 @@ def construir_documento() -> Document:
         "dimensions. Implications for university well-being interventions are "
         "discussed."
     )
-    doc.add_paragraph("Keywords: psychological well-being, social media, "
-                       "university students, Colombia, Ryff Scale.")
+    doc.add_paragraph(
+        "Keywords: psychological well-being, social media, "
+        "university students, Colombia, Ryff Scale."
+    )
 
     doc.add_heading("Introduccion", level=2)
     doc.add_paragraph(

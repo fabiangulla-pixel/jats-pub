@@ -32,7 +32,8 @@ from jats_pub.canonico.bibliografia import claves_bibtex
 from jats_pub.identificadores import url_ror
 from jats_pub.licencias import url_licencia
 from jats_pub.modelos.articulo import Articulo
-from jats_pub.modelos.autor import RolContribuyente
+from jats_pub.modelos.autor import Autor, RolContribuyente
+from jats_pub.modelos.financiador import Financiador
 from jats_pub.modelos.referencia import Referencia, TipoReferencia
 from jats_pub.modelos.revista import Revista
 
@@ -111,8 +112,8 @@ def _fecha(padre: etree._Element, tag: str, fecha: datetime.date) -> None:
     _sub(elemento, "year", str(fecha.year))
 
 
-def _contribuyentes(journal_article: etree._Element, articulo: Articulo) -> None:
-    depositables = [a for a in articulo.autores if a.rol in _ROL_CROSSREF]
+def _contribuyentes(journal_article: etree._Element, autores: list[Autor]) -> None:
+    depositables = [a for a in autores if a.rol in _ROL_CROSSREF]
     if not depositables:
         return
     contributors = _sub(journal_article, "contributors")
@@ -150,12 +151,12 @@ def _resumenes(journal_article: etree._Element, articulo: Articulo, idioma: str)
         _sub(abstract, f"{{{NS_JATS}}}p", texto)
 
 
-def _fundref(journal_article: etree._Element, articulo: Articulo) -> None:
-    if not articulo.financiamiento:
+def _fundref(journal_article: etree._Element, financiamiento: list[Financiador]) -> None:
+    if not financiamiento:
         return
     programa = _sub(journal_article, f"{{{NS_FUNDREF}}}program", None, name="fundref")
     assertion = f"{{{NS_FUNDREF}}}assertion"
-    for financiador in articulo.financiamiento:
+    for financiador in financiamiento:
         grupo = _sub(programa, assertion, None, name="fundgroup")
         if financiador.ror and not financiador.funder_id:
             _sub(grupo, assertion, url_ror(financiador.ror), name="ror")
@@ -172,15 +173,15 @@ def _fundref(journal_article: etree._Element, articulo: Articulo) -> None:
             _sub(grupo, assertion, financiador.numero_proyecto, name="award_number")
 
 
-def _licencia(journal_article: etree._Element, revista: Revista, articulo: Articulo) -> None:
-    url = url_licencia(revista.licencia)
+def _licencia(journal_article: etree._Element, spdx: str, fecha: datetime.date | None) -> None:
+    url = url_licencia(spdx)
     if not url:
         return
     programa = _sub(journal_article, f"{{{NS_AI}}}program", None, name="AccessIndicators")
     _sub(programa, f"{{{NS_AI}}}free_to_read")
     atributos = {"applies_to": "vor"}
-    if articulo.fecha_publicacion:
-        atributos["start_date"] = articulo.fecha_publicacion.isoformat()
+    if fecha:
+        atributos["start_date"] = fecha.isoformat()
     _sub(programa, f"{{{NS_AI}}}license_ref", url, **atributos)
 
 
@@ -199,13 +200,11 @@ def _cita_no_estructurada(referencia: Referencia) -> str:
     return texto
 
 
-def _citas(journal_article: etree._Element, articulo: Articulo) -> None:
-    if not articulo.referencias:
+def _citas(journal_article: etree._Element, referencias: list[Referencia]) -> None:
+    if not referencias:
         return
     lista = _sub(journal_article, "citation_list")
-    for referencia, clave in zip(
-        articulo.referencias, claves_bibtex(articulo.referencias), strict=True
-    ):
+    for referencia, clave in zip(referencias, claves_bibtex(referencias), strict=True):
         cita = _sub(
             lista, "citation", None, key=f"ref-{clave}", type=_TIPO_CITA_CROSSREF[referencia.tipo]
         )
@@ -232,6 +231,22 @@ def _citas(journal_article: etree._Element, articulo: Articulo) -> None:
         _sub(cita, "unstructured_citation", _cita_no_estructurada(referencia))
 
 
+def _lote(
+    ahora: datetime.datetime, depositante: str, email: str | None, registrante: str
+) -> tuple[etree._Element, etree._Element]:
+    """<doi_batch> con su <head>; devuelve la raiz y el <body> vacio."""
+    nsmap = {None: NS_CROSSREF, "jats": NS_JATS, "fr": NS_FUNDREF, "ai": NS_AI}
+    raiz = etree.Element("doi_batch", nsmap=nsmap, version="5.5.0")
+    head = _sub(raiz, "head")
+    _sub(head, "doi_batch_id", ahora.strftime("jatspub_%Y%m%d%H%M%S"))
+    _sub(head, "timestamp", ahora.strftime("%Y%m%d%H%M%S"))
+    depositor = _sub(head, "depositor")
+    _sub(depositor, "depositor_name", depositante)
+    _sub(depositor, "email_address", email)
+    _sub(head, "registrant", registrante)
+    return raiz, _sub(raiz, "body")
+
+
 def generar_deposito(
     revista: Revista,
     articulo: Articulo,
@@ -250,19 +265,13 @@ def generar_deposito(
     assert articulo.fecha_publicacion is not None
 
     ahora = marca_tiempo or datetime.datetime.now(tz=datetime.UTC)
-    nsmap = {None: NS_CROSSREF, "jats": NS_JATS, "fr": NS_FUNDREF, "ai": NS_AI}
 
-    raiz = etree.Element("doi_batch", nsmap=nsmap, version="5.5.0")
-
-    head = _sub(raiz, "head")
-    _sub(head, "doi_batch_id", ahora.strftime("jatspub_%Y%m%d%H%M%S"))
-    _sub(head, "timestamp", ahora.strftime("%Y%m%d%H%M%S"))
-    depositor = _sub(head, "depositor")
-    _sub(depositor, "depositor_name", revista.depositante_nombre or revista.institucion_editora)
-    _sub(depositor, "email_address", revista.depositante_email or revista.email)
-    _sub(head, "registrant", revista.registrante or revista.institucion_editora)
-
-    body = _sub(raiz, "body")
+    raiz, body = _lote(
+        ahora,
+        revista.depositante_nombre or revista.institucion_editora,
+        revista.depositante_email or revista.email,
+        revista.registrante or revista.institucion_editora,
+    )
     journal = _sub(body, "journal")
 
     journal_metadata = _sub(journal, "journal_metadata", None, language=revista.idioma)
@@ -292,7 +301,7 @@ def generar_deposito(
     if articulo.subtitulo:
         _sub(titles, "subtitle", articulo.subtitulo)
 
-    _contribuyentes(journal_article, articulo)
+    _contribuyentes(journal_article, articulo.autores)
     _resumenes(journal_article, articulo, revista.idioma)
     _fecha(journal_article, "publication_date", articulo.fecha_publicacion)
     if articulo.fecha_aceptacion:
@@ -304,14 +313,14 @@ def generar_deposito(
         if articulo.ultima_pagina:
             _sub(pages, "last_page", articulo.ultima_pagina)
 
-    _fundref(journal_article, articulo)
-    _licencia(journal_article, revista, articulo)
+    _fundref(journal_article, articulo.financiamiento)
+    _licencia(journal_article, revista.licencia, articulo.fecha_publicacion)
 
     doi_data = _sub(journal_article, "doi_data")
     _sub(doi_data, "doi", articulo.doi)
     _sub(doi_data, "resource", articulo.url)
 
-    _citas(journal_article, articulo)
+    _citas(journal_article, articulo.referencias)
 
     return etree.tostring(raiz, pretty_print=True, xml_declaration=True, encoding="UTF-8").decode(
         "utf-8"

@@ -10,7 +10,13 @@ from pathlib import Path
 import typer
 
 from jats_pub import __version__
-from jats_pub.entorno import HerramientaNoEncontrada, localizar_pandoc, localizar_quarto
+from jats_pub.entorno import (
+    HerramientaNoEncontrada,
+    localizar_java,
+    localizar_pandoc,
+    localizar_quarto,
+    localizar_verapdf,
+)
 
 app = typer.Typer(add_completion=False)
 
@@ -45,6 +51,51 @@ def doctor() -> None:
         )
         primera_linea = resultado.stdout.strip().splitlines()[0] if resultado.stdout else "?"
         typer.echo(f"[OK] {nombre}: {primera_linea} ({ruta})")
+    for nombre, localizar in (("java", localizar_java), ("verapdf", localizar_verapdf)):
+        try:
+            typer.echo(f"[OK] {nombre}: {localizar()}")
+        except HerramientaNoEncontrada as error:
+            typer.echo(f"[FALTA] {error}")
+
+    from jats_pub.validadores_web import HERRAMIENTAS
+    from jats_pub.validadores_web import localizar as localizar_validador
+
+    for herramienta in HERRAMIENTAS.values():
+        jar = localizar_validador(herramienta.nombre)
+        if jar:
+            typer.echo(f"[OK] {herramienta.nombre} {herramienta.version}: {jar}")
+        else:
+            typer.echo(
+                f"[OPCIONAL] {herramienta.descripcion}: jats-pub instalar {herramienta.nombre}"
+            )
+
+
+@app.command()
+def instalar(
+    herramientas: list[str] = typer.Argument(
+        None, help="epubcheck, vnu (o nada para instalar las dos)"
+    ),
+) -> None:
+    """Instala los validadores de EPUB y HTML (versiones fijas, hash comprobado)."""
+    from jats_pub.validadores_web import (
+        HERRAMIENTAS,
+        DescargaCorrupta,
+        HerramientaDesconocida,
+    )
+    from jats_pub.validadores_web import instalar as instalar_herramienta
+
+    fallo = False
+    for nombre in herramientas or list(HERRAMIENTAS):
+        try:
+            instalar_herramienta(nombre, progreso=typer.echo)
+        except HerramientaDesconocida as error:
+            typer.echo(str(error))
+            raise typer.Exit(code=2) from None
+        except (DescargaCorrupta, OSError) as error:
+            typer.echo(f"[ERROR] {nombre}: {error}")
+            fallo = True
+    if fallo:
+        raise typer.Exit(code=1)
 
 
 @app.command()
@@ -69,6 +120,38 @@ def procesar(
     for linea in lineas_reporte(resultado):
         typer.echo(linea)
     if hubo_fallo(resultado):
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def libro(
+    ficha: Path = typer.Argument(..., help="YAML del libro (clave 'libro' con ficha y piezas)"),
+    salidas: Path = typer.Option(Path("salidas"), "--salidas", "-s", help="Carpeta de salidas"),
+    formatos: str = typer.Option(
+        "docbook,pdf,html,epub",
+        "--formatos",
+        "-f",
+        help="ej: docbook,pdf,html,epub,crossref,thoth",
+    ),
+) -> None:
+    """Libro completo: ficha + piezas -> DocBook/PDF/HTML/EPUB/Crossref/Thoth."""
+    from jats_pub.libros.cargar import LibroInvalido
+    from jats_pub.libros.pipeline_libro import (
+        FormatoLibroDesconocido,
+        hubo_fallo_libro,
+        lineas_reporte_libro,
+        procesar_libro,
+    )
+
+    tupla = tuple(f.strip() for f in formatos.split(",") if f.strip())
+    try:
+        resultado = procesar_libro(ficha, salidas, formatos=tupla)
+    except (LibroInvalido, FormatoLibroDesconocido) as error:
+        typer.echo(f"[error] {error}")
+        raise typer.Exit(code=2) from error
+    for linea in lineas_reporte_libro(resultado):
+        typer.echo(linea)
+    if hubo_fallo_libro(resultado):
         raise typer.Exit(code=1)
 
 

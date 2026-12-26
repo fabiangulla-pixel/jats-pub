@@ -1,0 +1,255 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<doi_batch xmlns="http://www.crossref.org/schema/5.5.0" xmlns:jats="http://www.ncbi.nlm.nih.gov/JATS1" xmlns:fr="http://www.crossref.org/fundref.xsd" xmlns:ai="http://www.crossref.org/AccessIndicators.xsd" version="5.5.0">
+  <head>
+    <doi_batch_id>jatspub_20261226002404</doi_batch_id>
+    <timestamp>20261226002404</timestamp>
+    <depositor>
+      <depositor_name>Editorial Universidad Católica de Colombia</depositor_name>
+      <email_address>editorial@example.org</email_address>
+    </depositor>
+    <registrant>Editorial Universidad Católica de Colombia</registrant>
+  </head>
+  <body>
+    <book book_type="monograph">
+      <book_metadata language="es">
+        <contributors>
+          <person_name sequence="first" contributor_role="author">
+            <given_name>Lucía</given_name>
+            <surname>Arango Pérez</surname>
+            <affiliations>
+              <institution>
+                <institution_name>Universidad Católica de Colombia</institution_name>
+                <institution_id type="ror">https://ror.org/01scwqh06</institution_id>
+              </institution>
+            </affiliations>
+            <ORCID authenticated="false">https://orcid.org/0000-0002-1825-0097</ORCID>
+          </person_name>
+          <person_name sequence="additional" contributor_role="translator">
+            <given_name>Clara</given_name>
+            <surname>Restrepo Ortiz</surname>
+          </person_name>
+        </contributors>
+        <titles>
+          <title>Memorias del agua</title>
+          <subtitle>ensayos sobre ríos y comunidades en Colombia</subtitle>
+        </titles>
+        <jats:abstract xml:lang="es">
+          <jats:p>Este libro reúne ensayos sobre la relación entre los ríos colombianos y las comunidades que viven de ellos: la pesca artesanal en el Magdalena, los conflictos por el agua en la sabana de Bogotá y la memoria oral de los pueblos ribereños.</jats:p>
+        </jats:abstract>
+        <jats:abstract xml:lang="en">
+          <jats:p>This book gathers essays on the relationship between Colombian rivers and the communities that live from them.</jats:p>
+        </jats:abstract>
+        <publication_date media_type="print">
+          <month>11</month>
+          <day>15</day>
+          <year>2026</year>
+        </publication_date>
+        <publication_date media_type="online">
+          <month>11</month>
+          <day>15</day>
+          <year>2026</year>
+        </publication_date>
+        <isbn media_type="print">9789585123014</isbn>
+        <isbn media_type="electronic">9789585123021</isbn>
+        <publisher>
+          <publisher_name>Editorial Universidad Católica de Colombia</publisher_name>
+          <publisher_place>Bogotá</publisher_place>
+        </publisher>
+        <fr:program name="fundref">
+          <fr:assertion name="fundgroup">
+            <fr:assertion name="funder_name">Ministerio de Ciencia, Tecnología e Innovación<fr:assertion name="funder_identifier">https://doi.org/10.13039/100022965</fr:assertion></fr:assertion>
+            <fr:assertion name="award_number">CT-000-2025</fr:assertion>
+          </fr:assertion>
+        </fr:program>
+        <ai:program name="AccessIndicators">
+          <ai:free_to_read/>
+          <ai:license_ref applies_to="vor" start_date="2026-11-15">https://creativecommons.org/licenses/by-nc-sa/4.0/</ai:license_ref>
+        </ai:program>
+        <doi_data>
+          <doi>10.5555/memorias-del-agua</doi>
+          <resource>https://example.org/libros/memorias-del-agua</resource>
+        </doi_data>
+        <citation_list>
+          <citation key="ref-FalsBorda1979" type="book">
+            <author>Fals Borda, Orlando</author>
+            <cYear>1979</cYear>
+            <volume_title>Historia doble de la Costa</volume_title>
+            <unstructured_citation>Fals Borda, Orlando (1979). Historia doble de la Costa. Carlos Valencia Editores.</unstructured_citation>
+          </citation>
+          <citation key="ref-Ostrom1990" type="book">
+            <author>Ostrom, Elinor</author>
+            <cYear>1990</cYear>
+            <doi>10.1017/CBO9780511807763</doi>
+            <volume_title>Governing the Commons</volume_title>
+            <unstructured_citation>Ostrom, Elinor (1990). Governing the Commons. Cambridge University Press. https://doi.org/10.1017/CBO9780511807763</unstructured_citation>
+          </citation>
+          <citation key="ref-Escobar2010" type="book">
+            <author>Escobar, Arturo</author>
+            <cYear>2010</cYear>
+            <volume_title>Territorios de diferencia</volume_title>
+            <unstructured_citation>Escobar, Arturo (2010). Territorios de diferencia. Envión Editores.</unstructured_citation>
+          </citation>
+        </citation_list>
+      </book_metadata>
+      <content_item component_type="chapter" publication_type="full_text" language="es">
+        <contributors>
+          <person_name sequence="first" contributor_role="author">
+            <given_name>Lucía</given_name>
+            <surname>Arango Pérez</surname>
+            <affiliations>
+              <institution>
+                <institution_name>Universidad Católica de Colombia</institution_name>
+                <institution_id type="ror">https://ror.org/01scwqh06</institution_id>
+              </institution>
+            </affiliations>
+            <ORCID authenticated="false">https://orcid.org/0000-0002-1825-0097</ORCID>
+          </person_name>
+        </contributors>
+        <titles>
+          <title>Introducción</title>
+        </titles>
+        <publication_date media_type="online">
+          <month>11</month>
+          <day>15</day>
+          <year>2026</year>
+        </publication_date>
+        <ai:program name="AccessIndicators">
+          <ai:free_to_read/>
+          <ai:license_ref applies_to="vor" start_date="2026-11-15">https://creativecommons.org/licenses/by-nc-sa/4.0/</ai:license_ref>
+        </ai:program>
+        <doi_data>
+          <doi>10.5555/memorias-del-agua.intro</doi>
+          <resource>https://example.org/libros/memorias-del-agua</resource>
+        </doi_data>
+      </content_item>
+      <content_item component_type="chapter" publication_type="full_text" language="es">
+        <contributors>
+          <person_name sequence="first" contributor_role="author">
+            <given_name>Lucía</given_name>
+            <surname>Arango Pérez</surname>
+            <affiliations>
+              <institution>
+                <institution_name>Universidad Católica de Colombia</institution_name>
+                <institution_id type="ror">https://ror.org/01scwqh06</institution_id>
+              </institution>
+            </affiliations>
+            <ORCID authenticated="false">https://orcid.org/0000-0002-1825-0097</ORCID>
+          </person_name>
+        </contributors>
+        <titles>
+          <title>La pesca en la ciénaga</title>
+          <subtitle>oficio y calendario</subtitle>
+        </titles>
+        <jats:abstract xml:lang="es">
+          <jats:p>Describe el calendario de pesca de las ciénagas del Magdalena medio.</jats:p>
+        </jats:abstract>
+        <component_number>1</component_number>
+        <publication_date media_type="online">
+          <month>11</month>
+          <day>15</day>
+          <year>2026</year>
+        </publication_date>
+        <ai:program name="AccessIndicators">
+          <ai:free_to_read/>
+          <ai:license_ref applies_to="vor" start_date="2026-11-15">https://creativecommons.org/licenses/by-nc-sa/4.0/</ai:license_ref>
+        </ai:program>
+        <doi_data>
+          <doi>10.5555/memorias-del-agua.c1</doi>
+          <resource>https://example.org/libros/memorias-del-agua</resource>
+        </doi_data>
+        <citation_list>
+          <citation key="ref-Ostrom1990" type="book">
+            <author>Ostrom, Elinor</author>
+            <cYear>1990</cYear>
+            <doi>10.1017/CBO9780511807763</doi>
+            <volume_title>Governing the Commons</volume_title>
+            <unstructured_citation>Ostrom, Elinor (1990). Governing the Commons. Cambridge University Press. https://doi.org/10.1017/CBO9780511807763</unstructured_citation>
+          </citation>
+        </citation_list>
+      </content_item>
+      <content_item component_type="chapter" publication_type="full_text" language="es">
+        <contributors>
+          <person_name sequence="first" contributor_role="author">
+            <given_name>Lucía</given_name>
+            <surname>Arango Pérez</surname>
+            <affiliations>
+              <institution>
+                <institution_name>Universidad Católica de Colombia</institution_name>
+                <institution_id type="ror">https://ror.org/01scwqh06</institution_id>
+              </institution>
+            </affiliations>
+            <ORCID authenticated="false">https://orcid.org/0000-0002-1825-0097</ORCID>
+          </person_name>
+        </contributors>
+        <titles>
+          <title>Conflictos por el agua en la sabana</title>
+        </titles>
+        <component_number>2</component_number>
+        <publication_date media_type="online">
+          <month>11</month>
+          <day>15</day>
+          <year>2026</year>
+        </publication_date>
+        <fr:program name="fundref">
+          <fr:assertion name="fundgroup">
+            <fr:assertion name="ror">https://ror.org/01scwqh06</fr:assertion>
+            <fr:assertion name="award_number">INV-2025-07</fr:assertion>
+          </fr:assertion>
+        </fr:program>
+        <ai:program name="AccessIndicators">
+          <ai:free_to_read/>
+          <ai:license_ref applies_to="vor" start_date="2026-11-15">https://creativecommons.org/licenses/by-nc-sa/4.0/</ai:license_ref>
+        </ai:program>
+        <doi_data>
+          <doi>10.5555/memorias-del-agua.c2</doi>
+          <resource>https://example.org/libros/memorias-del-agua</resource>
+        </doi_data>
+        <citation_list>
+          <citation key="ref-Escobar2010" type="book">
+            <author>Escobar, Arturo</author>
+            <cYear>2010</cYear>
+            <volume_title>Territorios de diferencia</volume_title>
+            <unstructured_citation>Escobar, Arturo (2010). Territorios de diferencia. Envión Editores.</unstructured_citation>
+          </citation>
+        </citation_list>
+      </content_item>
+      <content_item component_type="chapter" publication_type="full_text" language="es">
+        <contributors>
+          <person_name sequence="first" contributor_role="author">
+            <given_name>Lucía</given_name>
+            <surname>Arango Pérez</surname>
+            <affiliations>
+              <institution>
+                <institution_name>Universidad Católica de Colombia</institution_name>
+                <institution_id type="ror">https://ror.org/01scwqh06</institution_id>
+              </institution>
+            </affiliations>
+            <ORCID authenticated="false">https://orcid.org/0000-0002-1825-0097</ORCID>
+          </person_name>
+          <person_name sequence="additional" contributor_role="translator">
+            <given_name>Clara</given_name>
+            <surname>Restrepo Ortiz</surname>
+          </person_name>
+        </contributors>
+        <titles>
+          <title>El río que habla</title>
+          <original_language_title language="en">The talking river</original_language_title>
+        </titles>
+        <component_number>3</component_number>
+        <publication_date media_type="online">
+          <month>11</month>
+          <day>15</day>
+          <year>2026</year>
+        </publication_date>
+        <ai:program name="AccessIndicators">
+          <ai:free_to_read/>
+          <ai:license_ref applies_to="vor" start_date="2026-11-15">https://creativecommons.org/licenses/by-nc-sa/4.0/</ai:license_ref>
+        </ai:program>
+        <doi_data>
+          <doi>10.5555/memorias-del-agua.c3</doi>
+          <resource>https://example.org/libros/memorias-del-agua</resource>
+        </doi_data>
+      </content_item>
+    </book>
+  </body>
+</doi_batch>

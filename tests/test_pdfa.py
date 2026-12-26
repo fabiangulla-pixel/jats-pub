@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from jats_pub.canonico.pdfa import _generar_xmpdata, generar_pdfa, validar_pdfa
+from jats_pub.canonico.pdfa import _escapar_latex, _generar_xmpdata, generar_pdfa, validar_pdfa
 from jats_pub.modelos.articulo import Articulo
 from jats_pub.modelos.autor import Autor
 from tests.conftest import requiere_quarto
@@ -32,6 +32,20 @@ def test_generar_xmpdata_escapa_caracteres_especiales_latex() -> None:
     assert r"\%" in xmpdata
     assert r"\$" in xmpdata
     assert r"\Language{es-CO}" in xmpdata
+
+
+def test_escapar_latex_no_vuelve_a_escapar_la_barra_invertida() -> None:
+    assert _escapar_latex("a\\b") == r"a\textbackslash{}b"
+
+
+def test_escapar_latex_cubre_virgulilla_y_circunflejo() -> None:
+    assert _escapar_latex("x~y^z") == r"x\textasciitilde{}y\textasciicircum{}z"
+
+
+def test_escapar_latex_convierte_saltos_de_linea_en_un_espacio() -> None:
+    # gbpublisher 0.0.485: un titulo partido en dos renglones perdia el
+    # espacio («libroen») o, con linea en blanco, rompia \Title.
+    assert _escapar_latex("Un libro\nen dos\n\nrenglones ") == "Un libro en dos renglones"
 
 
 def test_generar_xmpdata_junta_varios_autores_con_sep() -> None:

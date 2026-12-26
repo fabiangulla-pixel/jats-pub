@@ -1,0 +1,198 @@
+"""Pestaña «Libro»: la lógica sin Qt y el widget en modo offscreen."""
+
+import os
+import shutil
+from pathlib import Path
+
+import pytest
+import yaml
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from jats_pub.gui import libro_logica as logica  # noqa: E402
+from jats_pub.libros.cargar import cargar_libro  # noqa: E402
+
+DEMO = Path(__file__).resolve().parent.parent / "samples" / "libro_demo"
+
+
+@pytest.fixture
+def proyecto(tmp_path: Path) -> Path:
+    """Copia del libro de demostración, para poder guardar sin tocar la muestra."""
+    shutil.copy(DEMO / "libro.yaml", tmp_path / "libro.yaml")
+    shutil.copytree(DEMO / "piezas", tmp_path / "piezas")
+    return tmp_path / "libro.yaml"
+
+
+def _formulario(ficha: dict) -> tuple[dict, list, list]:
+    filas = logica.filas_de_piezas(ficha)
+    return logica.valores_de_ficha(ficha), filas, list(range(len(filas)))
+
+
+# -- Lógica ---------------------------------------------------------------------
+
+
+def test_editar_el_titulo_conserva_lo_que_el_formulario_no_muestra(proyecto: Path) -> None:
+    ficha = logica.leer_ficha(proyecto)
+    valores, filas, origen = _formulario(ficha)
+    valores["titulo"] = "Memorias del río"
+    nueva = logica.aplicar_formulario(ficha, valores, filas, origen)
+    assert nueva["titulo"] == "Memorias del río"
+    for clave in ("autores", "siglas", "glosario", "referencias", "coleccion"):
+        assert nueva[clave] == ficha[clave], clave
+    assert ficha["titulo"] == "Memorias del agua"  # no muta la original
+
+
+def test_mover_una_pieza_conserva_sus_datos_ocultos(proyecto: Path) -> None:
+    ficha = logica.leer_ficha(proyecto)
+    valores, filas, origen = _formulario(ficha)
+    traducida = next(
+        i for i, p in enumerate(ficha["piezas"]) if p.get("titulo_original") == "The talking river"
+    )
+    filas.insert(0, filas.pop(traducida))
+    origen.insert(0, origen.pop(traducida))
+    nueva = logica.aplicar_formulario(ficha, valores, filas, origen)
+    assert nueva["piezas"][0]["titulo_original"] == "The talking river"
+    assert len(nueva["piezas"]) == len(ficha["piezas"])
+
+
+def test_listas_numeros_y_campos_vacios(proyecto: Path) -> None:
+    ficha = logica.leer_ficha(proyecto)
+    valores, filas, origen = _formulario(ficha)
+    assert valores["thema"] == "RNC, JBFZ, 1KLSCC"
+    valores.update(thema="RNC, , JBFZ", edicion="2", subtitulo="  ")
+    nueva = logica.aplicar_formulario(ficha, valores, filas, origen)
+    assert nueva["thema"] == ["RNC", "JBFZ"]
+    assert nueva["edicion"] == 2
+    assert "subtitulo" not in nueva
+    valores["edicion"] = "segunda"
+    with pytest.raises(logica.FichaInvalida, match="no es un número"):
+        logica.aplicar_formulario(ficha, valores, filas, origen)
+
+
+def test_pieza_nueva_desde_la_tabla(proyecto: Path) -> None:
+    ficha = logica.leer_ficha(proyecto)
+    valores, filas, origen = _formulario(ficha)
+    filas.append({"tipo": "epilogo", "titulo": "", "archivo": "piezas/prologo.md"})
+    origen.append(None)
+    nueva = logica.aplicar_formulario(ficha, valores, filas, origen)
+    assert nueva["piezas"][-1] == {"tipo": "epilogo", "archivo": "piezas/prologo.md"}
+
+
+def test_revisar_explica_los_errores_en_llano(proyecto: Path) -> None:
+    ficha = logica.leer_ficha(proyecto)
+    ficha["isbn_impreso"] = "978-958-5123-01-9"  # dígito de control malo
+    ficha["piezas"][1]["archivo"] = "piezas/no-existe.md"
+    libro, problemas = logica.revisar_ficha(ficha, proyecto.parent)
+    assert libro is None
+    assert any(p.startswith("isbn_impreso:") for p in problemas)
+
+    ficha["isbn_impreso"] = "978-958-5123-01-4"
+    libro, problemas = logica.revisar_ficha(ficha, proyecto.parent)
+    assert libro is not None
+    assert problemas == [
+        f"No existe el archivo de la pieza «{libro.piezas[1].titulo_visible}»: piezas/no-existe.md"
+    ]
+
+
+def test_informe_de_revision_incluye_thoth(proyecto: Path) -> None:
+    lineas = logica.informe_revision(logica.leer_ficha(proyecto), proyecto.parent)
+    assert lineas[0].startswith("Ficha válida: «Memorias del agua»")
+    assert "Thoth: apto para enviar" in lineas
+
+
+def test_guardar_produce_un_yaml_que_la_cli_carga(proyecto: Path) -> None:
+    ficha = logica.leer_ficha(proyecto)
+    valores, filas, origen = _formulario(ficha)
+    valores["estilo_cita"] = "ieee"
+    logica.guardar_ficha(logica.aplicar_formulario(ficha, valores, filas, origen), proyecto)
+    libro = cargar_libro(proyecto)
+    assert libro.estilo_cita == "ieee"
+    assert len(libro.glosario) == len(ficha["glosario"])
+
+
+def test_no_guarda_una_ficha_invalida(proyecto: Path) -> None:
+    antes = proyecto.read_text(encoding="utf-8")
+    ficha = logica.leer_ficha(proyecto)
+    ficha["bisac"] = ["NOVALE"]
+    with pytest.raises(logica.FichaInvalida, match="no valida"):
+        logica.guardar_ficha(ficha, proyecto)
+    assert proyecto.read_text(encoding="utf-8") == antes
+
+
+def test_leer_ficha_sin_clave_libro(tmp_path: Path) -> None:
+    ruta = tmp_path / "x.yaml"
+    ruta.write_text(yaml.dump({"revista": {}}), encoding="utf-8")
+    with pytest.raises(logica.FichaInvalida, match="'libro'"):
+        logica.leer_ficha(ruta)
+
+
+# -- Widget ---------------------------------------------------------------------
+
+pytest.importorskip("PySide6")
+
+from PySide6.QtGui import QCloseEvent  # noqa: E402
+from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
+
+from jats_pub.gui import libro_widget  # noqa: E402
+from jats_pub.gui.main_window import MainWindow  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def qapp() -> QApplication:
+    return QApplication.instance() or QApplication([])
+
+
+def test_widget_carga_edita_y_guarda(qapp, proyecto: Path) -> None:
+    widget = libro_widget.LibroWidget()
+    assert not widget.hay_cambios_sin_guardar()
+    assert widget.cargar(proyecto)
+    assert widget._campos["titulo"].text() == "Memorias del agua"
+    assert widget.tabla.rowCount() == len(logica.leer_ficha(proyecto)["piezas"])
+    assert not widget.hay_cambios_sin_guardar()
+
+    widget._campos["subtitulo"].setText("otro subtítulo")
+    widget.tabla.selectRow(0)
+    widget._mover_pieza(1)
+    assert widget.hay_cambios_sin_guardar()
+    assert widget.guardar_cambios()
+    assert not widget.hay_cambios_sin_guardar()
+    libro = cargar_libro(proyecto)
+    assert libro.subtitulo == "otro subtítulo"
+    assert libro.piezas[1].tipo.value == "dedicatoria"
+
+
+def test_widget_agregar_y_quitar_piezas(qapp, proyecto: Path) -> None:
+    widget = libro_widget.LibroWidget()
+    widget.cargar(proyecto)
+    total = widget.tabla.rowCount()
+    widget.tabla.selectRow(0)
+    widget._agregar_pieza()
+    assert widget.tabla.rowCount() == total + 1
+    assert widget.tabla.cellWidget(1, 0).currentText() == "capitulo"
+    widget._quitar_pieza()
+    assert widget.tabla.rowCount() == total
+
+
+def test_widget_revisar_muestra_el_informe(qapp, proyecto: Path) -> None:
+    widget = libro_widget.LibroWidget()
+    widget.cargar(proyecto)
+    widget._campos["isbn_impreso"].setText("123")
+    widget._revisar()
+    assert "La ficha no valida" in widget.registro.toPlainText()
+
+
+def test_cerrar_la_ventana_con_el_libro_sin_guardar_pregunta(qapp, proyecto, monkeypatch) -> None:
+    preguntas = []
+
+    def falso(_padre):
+        preguntas.append(True)
+        return QMessageBox.StandardButton.Cancel
+
+    monkeypatch.setattr(libro_widget, "preguntar_cambios_sin_guardar", falso)
+    ventana = MainWindow()
+    ventana.libro.cargar(proyecto)
+    ventana.libro._campos["titulo"].setText("Cambiado")
+    evento = QCloseEvent()
+    ventana.closeEvent(evento)
+    assert not evento.isAccepted()
+    assert preguntas == [True]

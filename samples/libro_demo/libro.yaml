@@ -1,0 +1,132 @@
+# Libro de demostración de jats-pub. Datos ficticios salvo los identificadores
+# públicos de ejemplo: ORCID de prueba de Crossref, ROR de la Universidad
+# Católica de Colombia, Funder ID de Minciencias. Los ISBN tienen dígito de
+# control válido pero no están asignados. El DOI usa 10.5555, el prefijo de
+# prueba de Crossref.
+libro:
+  titulo: Memorias del agua
+  subtitulo: ensayos sobre ríos y comunidades en Colombia
+  idioma: es
+  tipo: monografia
+  edicion: 1
+  autores:
+    - nombre: Lucía
+      apellido: Arango Pérez
+      orcid: 0000-0002-1825-0097
+      afiliacion: Universidad Católica de Colombia
+      afiliacion_ror: 01scwqh06
+      email: lucia.arango@example.org
+    - nombre: Andrés
+      apellido: Molina Rueda
+      rol: foreword
+      orcid: 0000-0001-9873-2725
+    - nombre: Clara
+      apellido: Restrepo Ortiz
+      rol: translator
+  editorial: Editorial Universidad Católica de Colombia
+  lugar: Bogotá
+  fecha_publicacion: 2026-11-15
+  isbn_impreso: 978-958-5123-01-4
+  isbn_epub: 978-958-5123-02-1
+  encuadernacion: rustica
+  doi: 10.5555/memorias-del-agua
+  url: https://example.org/libros/memorias-del-agua
+  licencia: CC-BY-NC-SA-4.0
+  titular_derechos: Universidad Católica de Colombia
+  depositante_nombre: Editorial Universidad Católica de Colombia
+  depositante_email: editorial@example.org
+  resumen: >-
+    Este libro reúne ensayos sobre la relación entre los ríos colombianos y las
+    comunidades que viven de ellos: la pesca artesanal en el Magdalena, los
+    conflictos por el agua en la sabana de Bogotá y la memoria oral de los
+    pueblos ribereños.
+  resumen_en: >-
+    This book gathers essays on the relationship between Colombian rivers and the
+    communities that live from them.
+  palabras_clave: [ríos, comunidades ribereñas, memoria oral, Colombia]
+  thema: [RNC, JBFZ, 1KLSCC]
+  bisac: [SOC026000, NAT025000]
+  coleccion:
+    nombre: Territorios
+    numero: "3"
+  financiamiento:
+    - nombre: Ministerio de Ciencia, Tecnología e Innovación
+      funder_id: 10.13039/100022965
+      numero_proyecto: CT-000-2025
+  referencias:
+    - autores: Fals Borda, Orlando
+      titulo: Historia doble de la Costa
+      anio: 1979
+      fuente: Carlos Valencia Editores
+      editorial: Carlos Valencia Editores
+      tipo: book
+    - autores: Ostrom, Elinor
+      titulo: Governing the Commons
+      anio: 1990
+      fuente: Cambridge University Press
+      editorial: Cambridge University Press
+      tipo: book
+      doi: 10.1017/CBO9780511807763
+    - autores: Escobar, Arturo
+      titulo: Territorios de diferencia
+      anio: 2010
+      fuente: Envión Editores
+      editorial: Envión Editores
+      tipo: book
+  siglas:
+    - sigla: CAR
+      desarrollo: Corporación Autónoma Regional de Cundinamarca
+    - sigla: IDEAM
+      desarrollo: Instituto de Hidrología, Meteorología y Estudios Ambientales
+    - sigla: IWRM
+      desarrollo: Integrated Water Resources Management
+      idioma: en
+  glosario:
+    - termino: Ciénaga
+      definicion: Humedal conectado a un río que se llena en las crecientes y se vacía en la sequía.
+      vease: [Subienda]
+    - termino: Subienda
+      definicion: Migración de los peces río arriba, entre diciembre y marzo, que concentra la pesca del año.
+    - termino: Chinchorro
+      definicion: Red de arrastre que se tiende desde la orilla.
+  piezas:
+    - tipo: dedicatoria
+      archivo: piezas/00_dedicatoria.md
+    - tipo: prologo
+      archivo: piezas/01_prologo.md
+      autores:
+        - nombre: Andrés
+          apellido: Molina Rueda
+          orcid: 0000-0001-9873-2725
+    - tipo: introduccion
+      archivo: piezas/02_introduccion.md
+      doi: 10.5555/memorias-del-agua.intro
+    - tipo: capitulo
+      parte: El río grande
+      titulo: La pesca en la ciénaga
+      subtitulo: oficio y calendario
+      archivo: piezas/03_cienaga.md
+      doi: 10.5555/memorias-del-agua.c1
+      resumen: Describe el calendario de pesca de las ciénagas del Magdalena medio.
+      palabras_clave: [pesca artesanal, ciénagas]
+    - tipo: capitulo
+      parte: El río grande
+      titulo: Conflictos por el agua en la sabana
+      archivo: piezas/04_sabana.md
+      doi: 10.5555/memorias-del-agua.c2
+      financiamiento:
+        - nombre: Universidad Católica de Colombia
+          ror: 01scwqh06
+          numero_proyecto: INV-2025-07
+    - tipo: capitulo
+      parte: Voces
+      titulo: El río que habla
+      archivo: piezas/05_rio_que_habla.md
+      idioma_original: en
+      titulo_original: The talking river
+      doi: 10.5555/memorias-del-agua.c3
+    - tipo: siglas
+    - tipo: glosario
+    - tipo: bibliografia
+    - tipo: colofon
+      archivo: piezas/99_colofon.md

@@ -1,0 +1,351 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<book xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" version="5.2" xml:lang="es" xml:id="memorias-del-agua">
+  <info>
+    <title>Memorias del agua</title>
+    <subtitle>ensayos sobre ríos y comunidades en Colombia</subtitle>
+    <authorgroup>
+      <author>
+        <personname>
+          <firstname>Lucía</firstname>
+          <surname>Arango Pérez</surname>
+        </personname>
+        <affiliation>
+          <orgname role="https://ror.org/01scwqh06">Universidad Católica de Colombia</orgname>
+        </affiliation>
+        <email>lucia.arango@example.org</email>
+        <uri type="orcid">https://orcid.org/0000-0002-1825-0097</uri>
+      </author>
+      <othercredit class="other" otherclass="prologuista">
+        <personname>
+          <firstname>Andrés</firstname>
+          <surname>Molina Rueda</surname>
+        </personname>
+        <uri type="orcid">https://orcid.org/0000-0001-9873-2725</uri>
+      </othercredit>
+      <othercredit class="translator">
+        <personname>
+          <firstname>Clara</firstname>
+          <surname>Restrepo Ortiz</surname>
+        </personname>
+      </othercredit>
+    </authorgroup>
+    <biblioid class="isbn" role="impreso">9789585123014</biblioid>
+    <biblioid class="isbn" role="epub">9789585123021</biblioid>
+    <biblioid class="doi">10.5555/memorias-del-agua</biblioid>
+    <bibliomisc role="coleccion">Territorios, 3</bibliomisc>
+    <bibliomisc role="encuadernacion">rustica</bibliomisc>
+    <bibliomisc role="financiamiento">Ministerio de Ciencia, Tecnología e Innovación · https://doi.org/10.13039/100022965 · proyecto CT-000-2025</bibliomisc>
+    <publisher>
+      <publishername>Editorial Universidad Católica de Colombia</publishername>
+      <address>
+        <city>Bogotá</city>
+      </address>
+    </publisher>
+    <pubdate>2026-11-15</pubdate>
+    <edition>1</edition>
+    <copyright>
+      <year>2026</year>
+      <holder>Universidad Católica de Colombia</holder>
+    </copyright>
+    <legalnotice>
+      <para>Licencia CC-BY-NC-SA-4.0: <link xlink:href="https://creativecommons.org/licenses/by-nc-sa/4.0/">https://creativecommons.org/licenses/by-nc-sa/4.0/</link>
+      </para>
+    </legalnotice>
+    <abstract xml:lang="es">
+      <para>Este libro reúne ensayos sobre la relación entre los ríos colombianos y las comunidades que viven de ellos: la pesca artesanal en el Magdalena, los conflictos por el agua en la sabana de Bogotá y la memoria oral de los pueblos ribereños.</para>
+    </abstract>
+    <abstract xml:lang="en">
+      <para>This book gathers essays on the relationship between Colombian rivers and the communities that live from them.</para>
+    </abstract>
+    <keywordset>
+      <keyword>ríos</keyword>
+      <keyword>comunidades ribereñas</keyword>
+      <keyword>memoria oral</keyword>
+      <keyword>Colombia</keyword>
+    </keywordset>
+    <subjectset scheme="thema">
+      <subject>
+        <subjectterm>RNC</subjectterm>
+      </subject>
+      <subject>
+        <subjectterm>JBFZ</subjectterm>
+      </subject>
+      <subject>
+        <subjectterm>1KLSCC</subjectterm>
+      </subject>
+    </subjectset>
+    <subjectset scheme="bisac">
+      <subject>
+        <subjectterm>SOC026000</subjectterm>
+      </subject>
+      <subject>
+        <subjectterm>NAT025000</subjectterm>
+      </subject>
+    </subjectset>
+  </info>
+  <dedication xml:id="dedicatoria">
+    <info>
+      <title>Dedicatoria</title>
+    </info>
+    <para>
+  A los pescadores de Puerto Berrío, que me enseñaron a leer el río.
+</para>
+  </dedication>
+  <preface xml:id="prologo" role="prologo">
+    <info>
+      <title>Prólogo</title>
+      <authorgroup>
+        <author>
+          <personname>
+            <firstname>Andrés</firstname>
+            <surname>Molina Rueda</surname>
+          </personname>
+          <uri type="orcid">https://orcid.org/0000-0001-9873-2725</uri>
+        </author>
+      </authorgroup>
+    </info>
+    <para>
+  Pocos libros se atreven a escuchar a los ríos. Este lo hace con
+  paciencia y con rigor, y por eso merece una lectura atenta.
+</para>
+    <para>
+  La autora vuelve sobre una pregunta que Fals Borda dejó abierta hace
+  décadas <link linkend="ref-FalsBorda1979">(Fals Borda
+  1979)</link>: ¿cómo se escribe la historia de quienes viven del agua?
+</para>
+  </preface>
+  <preface xml:id="introduccion" role="introduccion">
+    <info>
+      <title>Introducción</title>
+      <biblioid class="doi">10.5555/memorias-del-agua.intro</biblioid>
+    </info>
+    <para>
+  Los ríos de Colombia no son solo cauces: son calendarios, caminos y
+  archivos. Este libro parte de una idea sencilla: quien quiera entender
+  una comunidad ribereña tiene que entender primero su río.
+</para>
+    <section xml:id="introduccion-cómo-está-organizado-este-libro">
+      <title>Cómo está organizado este libro</title>
+      <para>
+    La primera parte, <emphasis>El río grande</emphasis>, recorre el
+    Magdalena y la sabana. La segunda, <emphasis>Voces</emphasis>,
+    recoge testimonios orales.
+  </para>
+    </section>
+  </preface>
+  <part xml:id="parte-el-rio-grande">
+    <info>
+      <title>El río grande</title>
+    </info>
+    <chapter xml:id="capitulo-la-pesca-en-la-cienaga">
+      <info>
+        <title>La pesca en la ciénaga</title>
+        <subtitle>oficio y calendario</subtitle>
+        <biblioid class="doi">10.5555/memorias-del-agua.c1</biblioid>
+        <abstract>
+          <para>Describe el calendario de pesca de las ciénagas del Magdalena medio.</para>
+        </abstract>
+        <keywordset>
+          <keyword>pesca artesanal</keyword>
+          <keyword>ciénagas</keyword>
+        </keywordset>
+      </info>
+      <para>
+  La ciénaga se llena con las lluvias y se vacía en la sequía. Ese pulso
+  marca el año de los pescadores, que esperan la subienda entre
+  diciembre y marzo.
+</para>
+      <section xml:id="capitulo-la-pesca-en-la-cienaga-el-calendario">
+        <title>El calendario</title>
+        <table>
+          <title>Calendario de pesca en la ciénaga</title>
+          <tgroup cols="2">
+            <colspec align="left"/>
+            <colspec align="left"/>
+            <thead>
+              <row>
+                <entry>
+            Mes
+          </entry>
+                <entry>
+            Actividad
+          </entry>
+              </row>
+            </thead>
+            <tbody>
+              <row>
+                <entry>
+            Diciembre a marzo
+          </entry>
+                <entry>
+            Subienda: pesca intensiva
+          </entry>
+              </row>
+              <row>
+                <entry>
+            Abril a junio
+          </entry>
+                <entry>
+            Reparación de redes
+          </entry>
+              </row>
+              <row>
+                <entry>
+            Julio a noviembre
+          </entry>
+                <entry>
+            Pesca de subsistencia
+          </entry>
+              </row>
+            </tbody>
+          </tgroup>
+        </table>
+        <para>
+    La tabla resume lo que los pescadores describen como «el año del
+    agua».<footnote>
+            <para>
+        Entrevistas realizadas en Puerto Berrío entre 2023 y 2025.
+      </para>
+          </footnote>
+        </para>
+      </section>
+      <section xml:id="capitulo-la-pesca-en-la-cienaga-el-oficio">
+        <title>El oficio</title>
+        <para>
+    El chinchorro exige trabajo colectivo, y la gestión de lo común
+    sigue reglas que Ostrom describió para otros contextos
+    <link linkend="ref-Ostrom1990">(Ostrom
+    1990)</link>.
+  </para>
+      </section>
+    </chapter>
+    <chapter xml:id="capitulo-conflictos-por-el-agua-en-la-sabana">
+      <info>
+        <title>Conflictos por el agua en la sabana</title>
+        <biblioid class="doi">10.5555/memorias-del-agua.c2</biblioid>
+        <bibliomisc role="financiamiento">Universidad Católica de Colombia · https://ror.org/01scwqh06 · proyecto INV-2025-07</bibliomisc>
+      </info>
+      <para>
+  La sabana de Bogotá vive una disputa silenciosa por el agua. La CAR
+  concede permisos de captación que, en tiempo seco, superan lo que el
+  río puede dar.
+</para>
+      <section xml:id="capitulo-conflictos-por-el-agua-en-la-sabana-los-datos">
+        <title>Los datos</title>
+        <para>
+    Según los registros del IDEAM, el caudal medio del río Bogotá en
+    Villapinzón cayó de forma sostenida en la última década.
+  </para>
+      </section>
+      <section xml:id="capitulo-conflictos-por-el-agua-en-la-sabana-lo-que-está-en-juego">
+        <title>Lo que está en juego</title>
+        <para>
+    El enfoque de la gestión integrada (IWRM) propone repartir el agua
+    entre todos sus usos, pero en la práctica los más débiles quedan al
+    final de la fila
+    <link linkend="ref-Escobar2010">(Escobar
+    2010)</link>.
+  </para>
+      </section>
+    </chapter>
+  </part>
+  <part xml:id="parte-voces">
+    <info>
+      <title>Voces</title>
+    </info>
+    <chapter xml:id="capitulo-el-rio-que-habla">
+      <info>
+        <title>El río que habla</title>
+        <biblioid class="doi">10.5555/memorias-del-agua.c3</biblioid>
+        <bibliomisc role="titulo-original" xml:lang="en">The talking river</bibliomisc>
+      </info>
+      <para>
+  —El río habla —dice doña Rosa—, pero hay que saber callarse para
+  oírlo.
+</para>
+      <para>
+  Este capítulo recoge testimonios de mujeres ribereñas del Magdalena
+  medio, grabados en inglés por una investigadora visitante y traducidos
+  al castellano.
+</para>
+      <section xml:id="capitulo-el-rio-que-habla-las-voces">
+        <title>Las voces</title>
+        <para>
+    Cada testimonio conserva el orden en que fue contado.
+  </para>
+      </section>
+    </chapter>
+  </part>
+  <glossary xml:id="siglas" role="siglas">
+    <info>
+      <title>Lista de siglas</title>
+    </info>
+    <glossentry xml:id="sigla-car">
+      <glossterm>
+        <acronym>CAR</acronym>
+      </glossterm>
+      <glossdef>
+        <para>Corporación Autónoma Regional de Cundinamarca</para>
+      </glossdef>
+    </glossentry>
+    <glossentry xml:id="sigla-ideam">
+      <glossterm>
+        <acronym>IDEAM</acronym>
+      </glossterm>
+      <glossdef>
+        <para>Instituto de Hidrología, Meteorología y Estudios Ambientales</para>
+      </glossdef>
+    </glossentry>
+    <glossentry xml:id="sigla-iwrm">
+      <glossterm>
+        <acronym>IWRM</acronym>
+      </glossterm>
+      <glossdef>
+        <para>
+          <foreignphrase xml:lang="en">Integrated Water Resources Management</foreignphrase>
+        </para>
+      </glossdef>
+    </glossentry>
+  </glossary>
+  <glossary xml:id="glosario">
+    <info>
+      <title>Glosario</title>
+    </info>
+    <glossentry xml:id="glos-chinchorro">
+      <glossterm>Chinchorro</glossterm>
+      <glossdef>
+        <para>Red de arrastre que se tiende desde la orilla.</para>
+      </glossdef>
+    </glossentry>
+    <glossentry xml:id="glos-cienaga">
+      <glossterm>Ciénaga</glossterm>
+      <glossdef>
+        <para>Humedal conectado a un río que se llena en las crecientes y se vacía en la sequía.</para>
+        <glossseealso otherterm="glos-subienda"/>
+      </glossdef>
+    </glossentry>
+    <glossentry xml:id="glos-subienda">
+      <glossterm>Subienda</glossterm>
+      <glossdef>
+        <para>Migración de los peces río arriba, entre diciembre y marzo, que concentra la pesca del año.</para>
+      </glossdef>
+    </glossentry>
+  </glossary>
+  <bibliography xml:id="bibliografia">
+    <info>
+      <title>Bibliografía</title>
+    </info>
+    <bibliomixed xml:id="ref-FalsBorda1979">Fals Borda, Orlando. (1979). Historia doble de la Costa. Carlos Valencia Editores.</bibliomixed>
+    <bibliomixed xml:id="ref-Ostrom1990">Ostrom, Elinor. (1990). Governing the Commons. Cambridge University Press. https://doi.org/10.1017/CBO9780511807763</bibliomixed>
+    <bibliomixed xml:id="ref-Escobar2010">Escobar, Arturo. (2010). Territorios de diferencia. Envión Editores.</bibliomixed>
+  </bibliography>
+  <colophon xml:id="colofon">
+    <info>
+      <title>Colofón</title>
+    </info>
+    <para>
+  Este libro se compuso con jats-pub a partir de una única fuente en
+  Markdown. Se terminó de producir en noviembre de 2026.
+</para>
+  </colophon>
+</book>

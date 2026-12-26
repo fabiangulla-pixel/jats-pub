@@ -170,3 +170,50 @@ def normalizar_funder_id(valor: str) -> str:
             f"Funder ID invalido: {valor!r} (los Funder ID de Crossref empiezan con 10.13039/)"
         )
     return doi
+
+
+# -- ISBN -----------------------------------------------------------------------
+
+
+def digito_isbn13(base12: str) -> str:
+    """Digito de control del ISBN-13 (pesos alternados 1 y 3, modulo 10)."""
+    suma = sum(int(c) * (1 if i % 2 == 0 else 3) for i, c in enumerate(base12))
+    return str((10 - suma % 10) % 10)
+
+
+def digito_isbn10(base9: str) -> str:
+    """Digito de control del ISBN-10 (pesos 10..2, modulo 11; 10 se escribe X)."""
+    suma = sum(int(c) * (10 - i) for i, c in enumerate(base9))
+    resto = (11 - suma % 11) % 11
+    return "X" if resto == 10 else str(resto)
+
+
+def normalizar_isbn(valor: str) -> str:
+    """'978-958-5123-45-1', 'ISBN 958-5123-45-X' -> ISBN-13 sin guiones.
+
+    Un ISBN-10 valido se convierte a ISBN-13 (prefijo 978): es la forma que
+    piden Crossref, Thoth y ONIX desde 2007. Se rechaza un digito de control
+    equivocado, el error de tipeo mas comun al copiar el ISBN de la agencia.
+    """
+    crudo = valor.strip().upper()
+    for prefijo in ("ISBN-13:", "ISBN-10:", "ISBN:", "ISBN"):
+        if crudo.startswith(prefijo):
+            crudo = crudo[len(prefijo) :].strip()
+            break
+    compacto = crudo.replace("-", "").replace(" ", "")
+    if len(compacto) == 13 and compacto.isdigit():
+        if compacto[:3] not in ("978", "979"):
+            raise IdentificadorInvalido(f"ISBN invalido: {valor!r} (empieza con 978 o 979)")
+        if digito_isbn13(compacto[:12]) != compacto[12]:
+            raise IdentificadorInvalido(f"ISBN invalido: {valor!r} (digito de control erroneo)")
+        return compacto
+    if (
+        len(compacto) == 10
+        and compacto[:9].isdigit()
+        and (compacto[9].isdigit() or compacto[9] == "X")
+    ):
+        if digito_isbn10(compacto[:9]) != compacto[9]:
+            raise IdentificadorInvalido(f"ISBN invalido: {valor!r} (digito de control erroneo)")
+        base = "978" + compacto[:9]
+        return base + digito_isbn13(base)
+    raise IdentificadorInvalido(f"ISBN invalido: {valor!r} (se esperan 10 o 13 digitos)")

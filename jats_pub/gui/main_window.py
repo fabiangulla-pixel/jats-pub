@@ -2,7 +2,8 @@
 sin tocar YAML a mano), pestania "Procesar" (elegir formatos de salida,
 correr el pipeline y ver el mismo reporte de validaciones que la CLI via
 jats_pub.reporte, para no duplicar la logica de que cuenta como fallo) y
-pestania "Auditar JATS" (auditor sobre cualquier XML JATS).
+pestania "Auditar JATS" (auditor sobre cualquier XML JATS) y pestania
+"Libro" (ficha, piezas y generacion de libros: jats_pub/gui/libro_widget.py).
 
 El YAML sigue siendo el formato de interchange (el formulario lo lee/escribe
 con los mismos modelos pydantic que metadatos.py), asi que se puede seguir
@@ -11,6 +12,7 @@ editando a mano o generando por script sin perder compatibilidad.
 
 from pathlib import Path
 
+from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QFileDialog,
@@ -28,6 +30,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from jats_pub.gui import formulario_metadatos as _formulario
+from jats_pub.gui import libro_widget as _libro
 from jats_pub.gui.auditoria_widget import AuditoriaWidget
 from jats_pub.gui.formulario_metadatos import MetadatosFormWidget
 from jats_pub.gui.logica import formatos_seleccionados, validar_entradas
@@ -105,6 +109,35 @@ class MainWindow(QMainWindow):
 
         self.auditoria = AuditoriaWidget()
         pestanias.addTab(self.auditoria, "Auditar JATS")
+
+        self.libro = _libro.LibroWidget()
+        pestanias.addTab(self.libro, "Libro")
+
+    def closeEvent(self, evento: QCloseEvent) -> None:  # noqa: N802 (API de Qt)
+        """Antes de cerrar: avisa si quedaron metadatos sin guardar
+        (gbpublisher 0.0.488 agrego el mismo aviso: los cambios se perdian
+        sin decir nada) y si hay un proceso corriendo.
+        """
+        if (self._worker is not None and self._worker.isRunning()) or self.libro.esta_trabajando():
+            respuesta = QMessageBox.question(
+                self,
+                "jats-pub",
+                "Hay un proceso en curso. Si cierras ahora se pierde su resultado.\n"
+                "¿Cerrar de todos modos?",
+            )
+            if respuesta != QMessageBox.StandardButton.Yes:
+                evento.ignore()
+                return
+        if (
+            self.formulario_metadatos.hay_cambios_sin_guardar()
+            and not _formulario.confirmar_descartar(self.formulario_metadatos)
+        ):
+            evento.ignore()
+            return
+        if self.libro.hay_cambios_sin_guardar() and not _libro.confirmar_descartar(self.libro):
+            evento.ignore()
+            return
+        evento.accept()
 
     def _usar_metadatos_del_formulario(self, ruta: Path) -> None:
         self.campo_metadatos.setText(str(ruta))

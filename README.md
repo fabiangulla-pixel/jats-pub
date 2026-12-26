@@ -1,12 +1,20 @@
 # jats-pub
 
-Publicación académica *single-source* que corre entera en tu máquina: partes de
-un `.docx` con sus metadatos y obtienes el artículo en **JATS canónico** más las
-salidas derivadas (PDF, PDF/A, HTML, BibTeX) y los **depósitos listos para los
-indexadores**: CrossRef, DOAJ, SciELO y Redalyc.
+Publicación académica *single-source* que corre entera en tu máquina, para
+**revistas y libros**:
 
-Es un equivalente local para Windows de lo que hace `gbpublisher`, sin subir el
-material a ningún servicio externo.
+- **Revistas:** a partir de un `.docx` y sus metadatos se obtiene el artículo en
+  **JATS canónico**, las salidas derivadas (PDF, PDF/A, HTML, EPUB, BibTeX) y
+  los **depósitos listos para los indexadores**: Crossref, DOAJ, SciELO y
+  Redalyc.
+- **Libros:** a partir de una ficha YAML y una pieza por archivo (Markdown o
+  Word) se obtiene el **canónico DocBook 5.2**, el libro compuesto en PDF, HTML
+  y EPUB, el depósito **Crossref** por capítulo y el depósito **Thoth**.
+
+Es un clon para Windows de [gbpublisher](https://github.com/albertomoyano/gbpublisher),
+implementado por cuenta propia, que no sube el material a ningún servicio
+externo. La comparación con gbpublisher, función por función, está en
+[ROADMAP.md](ROADMAP.md).
 
 ## Qué resuelve
 
@@ -136,6 +144,63 @@ Consulta `api.crossref.org` por cada referencia con DOI declarado y compara
 autor/año/título contra el registro real — el mismo error de tipeo en la
 bibliografía que un revisor humano tarda en encontrar a mano. Requiere red.
 
+### Libros
+
+```bash
+jats-pub libro samples/libro_demo/libro.yaml -s salidas -f docbook,pdf,html,epub,crossref,thoth
+```
+
+La ficha del libro (`libro.yaml`, ejemplo completo en `samples/libro_demo/`)
+lleva:
+
+- **Identificación:** título y subtítulo (y los originales si es traducción),
+  idioma, tipo (monografía, obra colectiva, manual), edición, editorial, lugar
+  y fecha.
+- **ISBN por formato:** el impreso y el PDF comparten uno, el EPUB lleva el suyo
+  y el PDF puede tener uno propio. Se verifica el dígito de control; un ISBN-10
+  se convierte a 13.
+- **Encuadernación**, DOI, licencia SPDX y titular de los derechos.
+- **Clasificación:** resumen en dos idiomas, palabras clave, materias
+  **Thema** y **BISAC**, y colección.
+- **Financiamiento** del libro.
+- **Siglas y glosario**, con remisiones «véase».
+- **Bibliografía** y **estilo de cita** (`estilo_cita`): `apa` (por defecto),
+  `iso690`, `iso690-numerico`, `ieee`, `vancouver` o `chicago`. El mismo
+  estilo vale para la ficha de una revista.
+- **Piezas:** dedicatoria, prólogo, prefacio, introducción, capítulos (con su
+  parte), epílogo, apéndices, siglas, glosario, bibliografía y colofón. Cada
+  pieza puede tener autores, DOI, resumen, financiamiento e idioma y título
+  originales propios.
+
+Salidas:
+
+- **`docbook`:** canónico DocBook 5.2 validado contra el RNG oficial de OASIS
+  (con lxml, sin Java), con todos los enlaces internos comprobados.
+- **`pdf`, `pdfa`, `html`, `epub`:** libro compuesto con Quarto (el PDF/A-2b se
+  valida con veraPDF, y el EPUB y el HTML con los validadores del W3C; ver
+  abajo). La página de créditos
+  sale de la ficha, con el ISBN rotulado por formato, y en el PDF va al reverso
+  de la portada. Partes numeradas, siglas y glosario en párrafo francés con
+  raya, citas enlazadas a la bibliografía.
+- **`crossref`:** depósito 5.5.0 del libro más un `content_item` por capítulo
+  con DOI. Cada capítulo lleva solo las obras que cita su texto.
+- **`thoth`:** JSON con la forma de la API de Thoth (obra, contribuciones,
+  publicaciones por formato, materias, financiamiento, capítulos y
+  referencias), con una revisión previa que frena lo que Thoth rechazaría. El
+  envío por la API queda para una versión siguiente.
+
+### Validar EPUB y HTML
+
+```bash
+jats-pub instalar          # EPUBCheck 5.4.0 y Nu Html Checker 26.12.22
+```
+
+Se instalan en `~/.jats-pub/herramientas`, en versiones fijas y con el hash
+comprobado; necesitan Java. Desde entonces, todo EPUB y HTML que genera jats-pub
+(artículos y libros) pasa por EPUBCheck o por el Nu Html Checker. Los avisos
+que vienen de la plantilla de Quarto se cuentan aparte y no hacen fallar el
+proceso. Si no están instalados, el informe dice «sin validar» y sigue.
+
 ### GUI
 
 ```bash
@@ -143,24 +208,30 @@ pip install -e .[gui]
 jats-pub gui
 ```
 
-Tres pestañas: **Metadatos**, un formulario real de revista/artículo/autores/
+Cuatro pestañas: **Metadatos**, un formulario real de revista/artículo/autores/
 financiamiento/referencias (sin tocar YAML a mano, aunque el archivo resultante
 se puede seguir editando a mano si se quiere — es el mismo formato de siempre)
 con "Guardar y usar en Procesar" para pasar directo a la segunda pestaña;
 **Procesar**, con selectores de `.docx`/salidas, checkboxes de formato y el
 mismo reporte de validaciones que la CLI; y **Auditar JATS**, que audita uno o
-varios XML y guarda el informe en HTML o JSON. El pipeline y la auditoría
-corren en hilos aparte para no congelar la interfaz.
+varios XML y guarda el informe en HTML o JSON; y **Libro**, que abre o crea
+la ficha de un libro, edita sus datos y la lista de piezas, la revisa en segundos
+sin componer («Revisar ficha») y genera los formatos elegidos. Lo que el
+formulario no muestra (autores, siglas, glosario, referencias) se conserva al
+guardar. El pipeline, la auditoría y la composición del libro corren en hilos
+aparte para no congelar la interfaz.
 
-Otros comandos: `jats-pub version`, `jats-pub doctor`. El historial de
+Otros comandos: `jats-pub version`, `jats-pub doctor` (revisa Quarto, Pandoc,
+Java, veraPDF y los validadores), `jats-pub instalar`. El historial de
 cambios está en [CHANGELOG.md](CHANGELOG.md).
 
 ## Estructura
 
 ```
 jats_pub/
-├── cli.py                CLI (typer): version, doctor, procesar, procesar-numero, verificar-refs,
-│                         auditar, credenciales, enviar-crossref, enviar-doaj, gui
+├── cli.py                CLI (typer): version, doctor, procesar, procesar-numero, libro,
+│                         verificar-refs, auditar, credenciales, enviar-crossref, enviar-doaj,
+│                         instalar, gui
 ├── pipeline.py           orquesta el flujo docx -> JATS -> salidas -> depositos
 ├── lote.py               procesa un numero completo (varios pares docx+yaml)
 ├── reporte.py            interpreta un ResultadoPipeline (lineas + fallo bloqueante), lo usan CLI y GUI
@@ -175,22 +246,27 @@ jats_pub/
 │   └── validar.py        validacion contra los esquemas oficiales
 ├── indexadores/          crossref.py, doaj.py, scielo.py, redalyc.py
 ├── auditor/              auditor JATS: catalogo de mensajes, reglas por capas, informe HTML/JSON
-├── identificadores.py    ORCID/ISSN/ROR con digito verificador; DOI y Funder ID normalizados
+├── libros/               libros: modelos (ficha y piezas), cargar, docbook, crossref_libro,
+│                         thoth, quarto_libro (PDF/HTML/EPUB), citas, pipeline_libro
+├── estilos.py           estilos de cita (CSL oficiales en estilos_cita/)
+├── validadores_web.py   EPUBCheck y Nu Html Checker: instalación verificada y lectura del informe
+├── identificadores.py    ORCID/ISSN/ROR/ISBN con digito verificador; DOI y Funder ID normalizados
 ├── licencias.py          catalogo de licencias SPDX con su URL
 ├── credenciales.py       claves de Crossref/DOAJ en ~/.jats-pub (fuera del proyecto)
 ├── calidad/               comillas y repeticiones (estilo.py) + cruce con CrossRef (referencias_crossref.py)
 ├── gui/                  ventana PySide6: pestanias Metadatos (formulario_metadatos.py,
 │                         dialogos.py, formulario_logica.py), Procesar (main_window.py,
-│                         worker.py, logica.py, app.py) y Auditar JATS (auditoria_widget.py)
+│                         worker.py, logica.py, app.py), Auditar JATS (auditoria_widget.py)
+│                         y Libro (libro_widget.py, libro_logica.py)
 ├── modelos/              articulo, autor, referencia, revista, financiador, credit (pydantic)
 ├── metadatos.py          lectura del .yaml de entrada
 ├── db.py                 registro local de lo procesado
 └── entorno.py            localiza las herramientas externas
 ```
 
-Los esquemas oficiales (JATS, MathML, CrossRef) viven versionados en
-`jats_pub/canonico/esquemas/` e `jats_pub/indexadores/esquemas/`, para que la
-validación no dependa de tener red.
+Los esquemas oficiales (JATS, MathML, Crossref, DocBook) viven versionados en
+`jats_pub/canonico/esquemas/`, `jats_pub/indexadores/esquemas/` y
+`jats_pub/libros/esquemas/`, para que la validación no dependa de tener red.
 
 ## Compilar el .exe
 
@@ -209,7 +285,7 @@ sigue buscando en el `PATH` en tiempo de ejecución, igual que en modo fuente.
 check.bat          # ruff check + ruff format --check + pytest
 ```
 
-**Cerca de 200 tests** pasan en una máquina sin Quarto (el enriquecimiento del
+**Unas 310 pruebas.** La mayoría pasan en una máquina sin Quarto (el enriquecimiento del
 JATS se prueba sobre una salida real de Quarto guardada en `tests/fixtures/` y
 se valida contra el XSD oficial); los que renderizan PDF,
 PDF/A, HTML y EPUB de verdad están marcados con `@requiere_quarto` (ver

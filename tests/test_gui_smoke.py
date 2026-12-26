@@ -99,5 +99,5 @@ def test_procesar_sin_formatos_marcados_muestra_advertencia(
 def test_ventana_tiene_pestania_de_auditoria(qapp: QApplication) -> None:
     ventana = MainWindow()
     titulos = [ventana._pestanias.tabText(i) for i in range(ventana._pestanias.count())]
-    assert titulos == ["Metadatos", "Procesar", "Auditar JATS"]
+    assert titulos == ["Metadatos", "Procesar", "Auditar JATS", "Libro"]
     assert "auditoria" in ventana._checks

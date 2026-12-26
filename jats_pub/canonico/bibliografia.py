@@ -8,6 +8,7 @@ enlaza cada cita del texto con `rid="ref-<clave>"`, y `enriquecer.py` arma el
 """
 
 import re
+import unicodedata
 
 from jats_pub.modelos.referencia import Referencia, TipoReferencia
 
@@ -21,9 +22,18 @@ _TIPO_BIBTEX = {
 
 
 def _clave_base(referencia: Referencia) -> str:
-    primer_autor = re.split(r"[,\s]+", referencia.autores.strip())[0]
-    primer_autor_normalizado = re.sub(r"[^A-Za-z0-9]", "", primer_autor)
-    return f"{primer_autor_normalizado}{referencia.anio}"
+    """Apellido del primer autor + anio. Con coma ('Fals Borda, Orlando') el
+    apellido es todo lo anterior a la coma, asi un apellido compuesto da
+    'FalsBorda1979' y no 'Fals1979'. Las tildes se reducen a ASCII ('Peña'
+    -> 'Pena') para que la clave sea valida en BibTeX.
+    """
+    autores = referencia.autores.strip()
+    if "," in autores:
+        apellido = autores.split(",", 1)[0]
+    else:
+        apellido = re.split(r"[;\s]+", autores)[0]
+    ascii_ = unicodedata.normalize("NFKD", apellido).encode("ascii", "ignore").decode()
+    return f"{re.sub(r'[^A-Za-z0-9]', '', ascii_)}{referencia.anio}"
 
 
 def claves_bibtex(referencias: list[Referencia]) -> list[str]:

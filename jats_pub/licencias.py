@@ -19,52 +19,52 @@ class Licencia:
 _CATALOGO: tuple[Licencia, ...] = (
     Licencia(
         "CC-BY-4.0",
-        "Creative Commons Atribucion 4.0",
+        "Creative Commons Atribución 4.0",
         "https://creativecommons.org/licenses/by/4.0/",
     ),
     Licencia(
         "CC-BY-SA-4.0",
-        "Creative Commons Atribucion-CompartirIgual 4.0",
+        "Creative Commons Atribución-CompartirIgual 4.0",
         "https://creativecommons.org/licenses/by-sa/4.0/",
     ),
     Licencia(
         "CC-BY-NC-4.0",
-        "Creative Commons Atribucion-NoComercial 4.0",
+        "Creative Commons Atribución-NoComercial 4.0",
         "https://creativecommons.org/licenses/by-nc/4.0/",
     ),
     Licencia(
         "CC-BY-NC-SA-4.0",
-        "Creative Commons Atribucion-NoComercial-CompartirIgual 4.0",
+        "Creative Commons Atribución-NoComercial-CompartirIgual 4.0",
         "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     ),
     Licencia(
         "CC-BY-ND-4.0",
-        "Creative Commons Atribucion-SinDerivadas 4.0",
+        "Creative Commons Atribución-SinDerivadas 4.0",
         "https://creativecommons.org/licenses/by-nd/4.0/",
     ),
     Licencia(
         "CC-BY-NC-ND-4.0",
-        "Creative Commons Atribucion-NoComercial-SinDerivadas 4.0",
+        "Creative Commons Atribución-NoComercial-SinDerivadas 4.0",
         "https://creativecommons.org/licenses/by-nc-nd/4.0/",
     ),
     Licencia(
         "CC0-1.0",
-        "Creative Commons Dedicacion al dominio publico 1.0",
+        "Creative Commons Dedicación al dominio público 1.0",
         "https://creativecommons.org/publicdomain/zero/1.0/",
     ),
     Licencia(
         "CC-BY-3.0",
-        "Creative Commons Atribucion 3.0 (no adaptada)",
+        "Creative Commons Atribución 3.0 (no adaptada)",
         "https://creativecommons.org/licenses/by/3.0/",
     ),
     Licencia(
         "CC-BY-NC-SA-3.0",
-        "Creative Commons Atribucion-NoComercial-CompartirIgual 3.0 (no adaptada)",
+        "Creative Commons Atribución-NoComercial-CompartirIgual 3.0 (no adaptada)",
         "https://creativecommons.org/licenses/by-nc-sa/3.0/",
     ),
     Licencia(
         "CC-BY-NC-ND-3.0",
-        "Creative Commons Atribucion-NoComercial-SinDerivadas 3.0 (no adaptada)",
+        "Creative Commons Atribución-NoComercial-SinDerivadas 3.0 (no adaptada)",
         "https://creativecommons.org/licenses/by-nc-nd/3.0/",
     ),
 )

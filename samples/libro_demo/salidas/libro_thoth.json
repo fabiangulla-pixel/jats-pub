@@ -1,0 +1,446 @@
+{
+  "formato": "jats-pub/thoth",
+  "version": 1,
+  "imprint": "Editorial Universidad Católica de Colombia",
+  "work": {
+    "workType": "MONOGRAPH",
+    "workStatus": "FORTHCOMING",
+    "fullTitle": "Memorias del agua: ensayos sobre ríos y comunidades en Colombia",
+    "title": "Memorias del agua",
+    "subtitle": "ensayos sobre ríos y comunidades en Colombia",
+    "edition": 1,
+    "doi": "https://doi.org/10.5555/memorias-del-agua",
+    "publicationDate": "2026-11-15",
+    "place": "Bogotá",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "copyrightHolder": "Universidad Católica de Colombia",
+    "landingPage": "https://example.org/libros/memorias-del-agua",
+    "shortAbstract": "Este libro reúne ensayos sobre la relación entre los ríos colombianos y las comunidades que viven de ellos: la pesca artesanal en el Magdalena, los conflictos por el agua en la sabana de Bogotá y la memoria oral de los pueblos ribereños.",
+    "longAbstract": "Este libro reúne ensayos sobre la relación entre los ríos colombianos y las comunidades que viven de ellos: la pesca artesanal en el Magdalena, los conflictos por el agua en la sabana de Bogotá y la memoria oral de los pueblos ribereños.",
+    "imageCount": 0,
+    "tableCount": 1
+  },
+  "contributions": [
+    {
+      "contributionType": "AUTHOR",
+      "mainContribution": true,
+      "contributionOrdinal": 1,
+      "firstName": "Lucía",
+      "lastName": "Arango Pérez",
+      "fullName": "Lucía Arango Pérez",
+      "orcid": "https://orcid.org/0000-0002-1825-0097",
+      "affiliations": [
+        {
+          "affiliationOrdinal": 1,
+          "institutionName": "Universidad Católica de Colombia",
+          "ror": "https://ror.org/01scwqh06"
+        }
+      ]
+    },
+    {
+      "contributionType": "FOREWORD_BY",
+      "mainContribution": false,
+      "contributionOrdinal": 2,
+      "firstName": "Andrés",
+      "lastName": "Molina Rueda",
+      "fullName": "Andrés Molina Rueda",
+      "orcid": "https://orcid.org/0000-0001-9873-2725",
+      "affiliations": []
+    },
+    {
+      "contributionType": "TRANSLATOR",
+      "mainContribution": false,
+      "contributionOrdinal": 3,
+      "firstName": "Clara",
+      "lastName": "Restrepo Ortiz",
+      "fullName": "Clara Restrepo Ortiz",
+      "orcid": null,
+      "affiliations": []
+    }
+  ],
+  "languages": [
+    {
+      "languageCode": "SPA",
+      "languageRelation": "ORIGINAL",
+      "mainLanguage": true
+    }
+  ],
+  "publications": [
+    {
+      "publicationType": "PAPERBACK",
+      "isbn": "9789585123014"
+    },
+    {
+      "publicationType": "PDF",
+      "isbn": "9789585123014"
+    },
+    {
+      "publicationType": "EPUB",
+      "isbn": "9789585123021"
+    }
+  ],
+  "subjects": [
+    {
+      "subjectType": "THEMA",
+      "subjectCode": "RNC",
+      "subjectOrdinal": 1
+    },
+    {
+      "subjectType": "THEMA",
+      "subjectCode": "JBFZ",
+      "subjectOrdinal": 2
+    },
+    {
+      "subjectType": "THEMA",
+      "subjectCode": "1KLSCC",
+      "subjectOrdinal": 3
+    },
+    {
+      "subjectType": "BISAC",
+      "subjectCode": "SOC026000",
+      "subjectOrdinal": 1
+    },
+    {
+      "subjectType": "BISAC",
+      "subjectCode": "NAT025000",
+      "subjectOrdinal": 2
+    },
+    {
+      "subjectType": "KEYWORD",
+      "subjectCode": "ríos",
+      "subjectOrdinal": 1
+    },
+    {
+      "subjectType": "KEYWORD",
+      "subjectCode": "comunidades ribereñas",
+      "subjectOrdinal": 2
+    },
+    {
+      "subjectType": "KEYWORD",
+      "subjectCode": "memoria oral",
+      "subjectOrdinal": 3
+    },
+    {
+      "subjectType": "KEYWORD",
+      "subjectCode": "Colombia",
+      "subjectOrdinal": 4
+    }
+  ],
+  "fundings": [
+    {
+      "institutionName": "Ministerio de Ciencia, Tecnología e Innovación",
+      "ror": null,
+      "fundrefDoi": "https://doi.org/10.13039/100022965",
+      "grantNumber": "CT-000-2025"
+    }
+  ],
+  "references": [
+    {
+      "referenceOrdinal": 1,
+      "unstructuredCitation": "Fals Borda, Orlando. (1979). Historia doble de la Costa. Carlos Valencia Editores.",
+      "author": "Fals Borda, Orlando",
+      "publicationDate": "1979-01-01",
+      "volumeTitle": "Historia doble de la Costa"
+    },
+    {
+      "referenceOrdinal": 2,
+      "unstructuredCitation": "Ostrom, Elinor. (1990). Governing the Commons. Cambridge University Press. https://doi.org/10.1017/CBO9780511807763",
+      "doi": "https://doi.org/10.1017/CBO9780511807763",
+      "author": "Ostrom, Elinor",
+      "publicationDate": "1990-01-01",
+      "volumeTitle": "Governing the Commons"
+    },
+    {
+      "referenceOrdinal": 3,
+      "unstructuredCitation": "Escobar, Arturo. (2010). Territorios de diferencia. Envión Editores.",
+      "author": "Escobar, Arturo",
+      "publicationDate": "2010-01-01",
+      "volumeTitle": "Territorios de diferencia"
+    }
+  ],
+  "relations": [
+    {
+      "relationType": "HAS_CHILD",
+      "relationOrdinal": 1,
+      "relatedWork": {
+        "workType": "BOOK_CHAPTER",
+        "workStatus": "FORTHCOMING",
+        "fullTitle": "Prólogo",
+        "title": "Prólogo",
+        "subtitle": null,
+        "doi": null,
+        "publicationDate": "2026-11-15",
+        "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "landingPage": "https://example.org/libros/memorias-del-agua",
+        "longAbstract": null,
+        "firstPage": null,
+        "lastPage": null,
+        "contributions": [
+          {
+            "contributionType": "AUTHOR",
+            "mainContribution": true,
+            "contributionOrdinal": 1,
+            "firstName": "Andrés",
+            "lastName": "Molina Rueda",
+            "fullName": "Andrés Molina Rueda",
+            "orcid": "https://orcid.org/0000-0001-9873-2725",
+            "affiliations": []
+          }
+        ],
+        "languages": [
+          {
+            "languageCode": "SPA",
+            "languageRelation": "ORIGINAL",
+            "mainLanguage": true
+          }
+        ],
+        "fundings": [],
+        "subjects": [],
+        "references": [
+          {
+            "referenceOrdinal": 1,
+            "unstructuredCitation": "Fals Borda, Orlando. (1979). Historia doble de la Costa. Carlos Valencia Editores.",
+            "author": "Fals Borda, Orlando",
+            "publicationDate": "1979-01-01",
+            "volumeTitle": "Historia doble de la Costa"
+          }
+        ]
+      }
+    },
+    {
+      "relationType": "HAS_CHILD",
+      "relationOrdinal": 2,
+      "relatedWork": {
+        "workType": "BOOK_CHAPTER",
+        "workStatus": "FORTHCOMING",
+        "fullTitle": "Introducción",
+        "title": "Introducción",
+        "subtitle": null,
+        "doi": "https://doi.org/10.5555/memorias-del-agua.intro",
+        "publicationDate": "2026-11-15",
+        "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "landingPage": "https://example.org/libros/memorias-del-agua",
+        "longAbstract": null,
+        "firstPage": null,
+        "lastPage": null,
+        "contributions": [
+          {
+            "contributionType": "AUTHOR",
+            "mainContribution": true,
+            "contributionOrdinal": 1,
+            "firstName": "Lucía",
+            "lastName": "Arango Pérez",
+            "fullName": "Lucía Arango Pérez",
+            "orcid": "https://orcid.org/0000-0002-1825-0097",
+            "affiliations": [
+              {
+                "affiliationOrdinal": 1,
+                "institutionName": "Universidad Católica de Colombia",
+                "ror": "https://ror.org/01scwqh06"
+              }
+            ]
+          }
+        ],
+        "languages": [
+          {
+            "languageCode": "SPA",
+            "languageRelation": "ORIGINAL",
+            "mainLanguage": true
+          }
+        ],
+        "fundings": [],
+        "subjects": [],
+        "references": []
+      }
+    },
+    {
+      "relationType": "HAS_CHILD",
+      "relationOrdinal": 3,
+      "relatedWork": {
+        "workType": "BOOK_CHAPTER",
+        "workStatus": "FORTHCOMING",
+        "fullTitle": "La pesca en la ciénaga: oficio y calendario",
+        "title": "La pesca en la ciénaga",
+        "subtitle": "oficio y calendario",
+        "doi": "https://doi.org/10.5555/memorias-del-agua.c1",
+        "publicationDate": "2026-11-15",
+        "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "landingPage": "https://example.org/libros/memorias-del-agua",
+        "longAbstract": "Describe el calendario de pesca de las ciénagas del Magdalena medio.",
+        "firstPage": null,
+        "lastPage": null,
+        "contributions": [
+          {
+            "contributionType": "AUTHOR",
+            "mainContribution": true,
+            "contributionOrdinal": 1,
+            "firstName": "Lucía",
+            "lastName": "Arango Pérez",
+            "fullName": "Lucía Arango Pérez",
+            "orcid": "https://orcid.org/0000-0002-1825-0097",
+            "affiliations": [
+              {
+                "affiliationOrdinal": 1,
+                "institutionName": "Universidad Católica de Colombia",
+                "ror": "https://ror.org/01scwqh06"
+              }
+            ]
+          }
+        ],
+        "languages": [
+          {
+            "languageCode": "SPA",
+            "languageRelation": "ORIGINAL",
+            "mainLanguage": true
+          }
+        ],
+        "fundings": [],
+        "subjects": [
+          {
+            "subjectType": "KEYWORD",
+            "subjectCode": "pesca artesanal",
+            "subjectOrdinal": 1
+          },
+          {
+            "subjectType": "KEYWORD",
+            "subjectCode": "ciénagas",
+            "subjectOrdinal": 2
+          }
+        ],
+        "references": [
+          {
+            "referenceOrdinal": 1,
+            "unstructuredCitation": "Ostrom, Elinor. (1990). Governing the Commons. Cambridge University Press. https://doi.org/10.1017/CBO9780511807763",
+            "doi": "https://doi.org/10.1017/CBO9780511807763",
+            "author": "Ostrom, Elinor",
+            "publicationDate": "1990-01-01",
+            "volumeTitle": "Governing the Commons"
+          }
+        ]
+      }
+    },
+    {
+      "relationType": "HAS_CHILD",
+      "relationOrdinal": 4,
+      "relatedWork": {
+        "workType": "BOOK_CHAPTER",
+        "workStatus": "FORTHCOMING",
+        "fullTitle": "Conflictos por el agua en la sabana",
+        "title": "Conflictos por el agua en la sabana",
+        "subtitle": null,
+        "doi": "https://doi.org/10.5555/memorias-del-agua.c2",
+        "publicationDate": "2026-11-15",
+        "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "landingPage": "https://example.org/libros/memorias-del-agua",
+        "longAbstract": null,
+        "firstPage": null,
+        "lastPage": null,
+        "contributions": [
+          {
+            "contributionType": "AUTHOR",
+            "mainContribution": true,
+            "contributionOrdinal": 1,
+            "firstName": "Lucía",
+            "lastName": "Arango Pérez",
+            "fullName": "Lucía Arango Pérez",
+            "orcid": "https://orcid.org/0000-0002-1825-0097",
+            "affiliations": [
+              {
+                "affiliationOrdinal": 1,
+                "institutionName": "Universidad Católica de Colombia",
+                "ror": "https://ror.org/01scwqh06"
+              }
+            ]
+          }
+        ],
+        "languages": [
+          {
+            "languageCode": "SPA",
+            "languageRelation": "ORIGINAL",
+            "mainLanguage": true
+          }
+        ],
+        "fundings": [
+          {
+            "institutionName": "Universidad Católica de Colombia",
+            "ror": "https://ror.org/01scwqh06",
+            "fundrefDoi": null,
+            "grantNumber": "INV-2025-07"
+          }
+        ],
+        "subjects": [],
+        "references": [
+          {
+            "referenceOrdinal": 1,
+            "unstructuredCitation": "Escobar, Arturo. (2010). Territorios de diferencia. Envión Editores.",
+            "author": "Escobar, Arturo",
+            "publicationDate": "2010-01-01",
+            "volumeTitle": "Territorios de diferencia"
+          }
+        ]
+      }
+    },
+    {
+      "relationType": "HAS_CHILD",
+      "relationOrdinal": 5,
+      "relatedWork": {
+        "workType": "BOOK_CHAPTER",
+        "workStatus": "FORTHCOMING",
+        "fullTitle": "El río que habla",
+        "title": "El río que habla",
+        "subtitle": null,
+        "doi": "https://doi.org/10.5555/memorias-del-agua.c3",
+        "publicationDate": "2026-11-15",
+        "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "landingPage": "https://example.org/libros/memorias-del-agua",
+        "longAbstract": null,
+        "firstPage": null,
+        "lastPage": null,
+        "contributions": [
+          {
+            "contributionType": "AUTHOR",
+            "mainContribution": true,
+            "contributionOrdinal": 1,
+            "firstName": "Lucía",
+            "lastName": "Arango Pérez",
+            "fullName": "Lucía Arango Pérez",
+            "orcid": "https://orcid.org/0000-0002-1825-0097",
+            "affiliations": [
+              {
+                "affiliationOrdinal": 1,
+                "institutionName": "Universidad Católica de Colombia",
+                "ror": "https://ror.org/01scwqh06"
+              }
+            ]
+          },
+          {
+            "contributionType": "TRANSLATOR",
+            "mainContribution": false,
+            "contributionOrdinal": 2,
+            "firstName": "Clara",
+            "lastName": "Restrepo Ortiz",
+            "fullName": "Clara Restrepo Ortiz",
+            "orcid": null,
+            "affiliations": []
+          }
+        ],
+        "languages": [
+          {
+            "languageCode": "SPA",
+            "languageRelation": "TRANSLATED_INTO",
+            "mainLanguage": true
+          },
+          {
+            "languageCode": "ENG",
+            "languageRelation": "TRANSLATED_FROM",
+            "mainLanguage": false
+          }
+        ],
+        "fundings": [],
+        "subjects": [],
+        "references": [],
+        "originalTitle": "The talking river"
+      }
+    }
+  ]
+}

@@ -23,6 +23,9 @@ RAIZ = Path(SPECPATH)
 datas = [
     (str(RAIZ / "jats_pub" / "canonico" / "esquemas"), "jats_pub/canonico/esquemas"),
     (str(RAIZ / "jats_pub" / "indexadores" / "esquemas"), "jats_pub/indexadores/esquemas"),
+    # RNG oficial de DocBook 5.2: sin el, el canonico de libros no se valida.
+    (str(RAIZ / "jats_pub" / "libros" / "esquemas"), "jats_pub/libros/esquemas"),
+    (str(RAIZ / "jats_pub" / "estilos_cita"), "jats_pub/estilos_cita"),
 ]
 
 hiddenimports = [
@@ -30,6 +33,8 @@ hiddenimports = [
     "jats_pub.gui.main_window",
     "jats_pub.gui.worker",
     "jats_pub.gui.auditoria_widget",
+    "jats_pub.gui.libro_widget",
+    "jats_pub.gui.libro_logica",
     # La CLI importa estos modulos dentro de cada comando (arranque rapido);
     # se declaran para no depender de que PyInstaller los descubra.
     "jats_pub.auditor",
@@ -42,6 +47,19 @@ hiddenimports = [
     "jats_pub.licencias",
     "jats_pub.pipeline",
     "jats_pub.lote",
+    # Libros (la CLI los importa dentro del comando `libro`).
+    "jats_pub.estilos",
+    "jats_pub.libros",
+    "jats_pub.libros.modelos",
+    "jats_pub.libros.cargar",
+    "jats_pub.libros.citas",
+    "jats_pub.libros.docbook",
+    "jats_pub.libros.crossref_libro",
+    "jats_pub.libros.thoth",
+    "jats_pub.libros.quarto_libro",
+    "jats_pub.libros.pipeline_libro",
+    # Validadores de EPUB/HTML (comando `instalar` y pipelines).
+    "jats_pub.validadores_web",
 ]
 
 excludes = [

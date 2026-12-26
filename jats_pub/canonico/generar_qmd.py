@@ -6,6 +6,8 @@ via lxml directamente sobre el JATS ya generado, no forzando al YAML de
 Quarto a hacer algo para lo que no esta pensado.
 """
 
+from pathlib import Path
+
 import yaml
 
 from jats_pub.modelos.articulo import Articulo
@@ -26,8 +28,14 @@ def construir_qmd(
     cuerpo_markdown: str,
     ruta_bib: str | None = None,
     formato: str | dict = "jats_archiving",
+    csl: Path | None = None,
+    idioma: str | None = None,
 ) -> str:
-    """Devuelve el contenido completo de un .qmd: YAML frontmatter + cuerpo."""
+    """Devuelve el contenido completo de un .qmd: YAML frontmatter + cuerpo.
+
+    `idioma` va a `lang`: sin él Quarto declara lang="en" en el HTML y el EPUB, y
+    LaTeX divide las palabras y rotula («Figure», «Contents») en inglés.
+    """
     frontmatter: dict = {
         "title": articulo.titulo,
         "author": [
@@ -37,8 +45,14 @@ def construir_qmd(
         "keywords": articulo.palabras_clave_es,
         "format": formato,
     }
+    if idioma:
+        frontmatter["lang"] = idioma
     if ruta_bib is not None:
         frontmatter["bibliography"] = ruta_bib
+        if csl is not None:
+            # Ruta absoluta con barras normales: pandoc la acepta en Windows y
+            # tambien dentro del .exe (donde el CSL vive en la carpeta temporal).
+            frontmatter["csl"] = csl.as_posix()
 
     yaml_texto = yaml.dump(frontmatter, allow_unicode=True, sort_keys=False)
     return f"---\n{yaml_texto}---\n\n{cuerpo_markdown}\n"

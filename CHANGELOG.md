@@ -1,5 +1,109 @@
 # Cambios
 
+## 0.4.0 — 25 de diciembre de 2026
+
+Fase 2 de libros: la pestaña «Libro» en la interfaz, estilos de cita, PDF/A
+del libro y validación oficial de EPUB y HTML.
+
+### Nuevo
+
+- **Pestaña «Libro» en la interfaz.** Abre o crea la ficha, edita los datos
+  de uso diario (ISBN, Thema, BISAC, licencia, estilo de cita…) y la lista de
+  piezas (agregar, quitar, reordenar, elegir archivo).
+  - «Revisar ficha» valida en segundos, sin componer nada: ISBN, códigos,
+    archivos que faltan y aptitud para Thoth, todo en lenguaje llano.
+  - «Generar libro» corre en segundo plano y muestra el mismo informe que la
+    CLI.
+  - Lo que el formulario no muestra (autores, siglas, glosario, referencias,
+    datos ocultos de cada pieza) se conserva al guardar, aunque se reordenen
+    las piezas.
+  - Nunca se guarda una ficha que la CLI rechazaría, y al cerrar avisa si
+    quedaron cambios sin guardar.
+- **Estilos de cita**: APA 7, ISO 690 (autor-fecha y numérico), IEEE,
+  Vancouver y Chicago, con los CSL oficiales del proyecto Citation Style
+  Language (`estilo_cita` en la ficha del libro o de la revista).
+  gbpublisher usa paquetes de LaTeX, así que su estilo solo llega al PDF.
+  Aquí el mismo estilo sale en PDF, HTML, EPUB, JATS y DocBook.
+- **DocBook en una sola pasada de citeproc**: con un estilo numérico las
+  citas siguen el orden de todo el libro en vez de reiniciar en [1] en cada
+  capítulo, y la bibliografía del DocBook sale con el estilo elegido.
+- **PDF/A-2b del libro** (`-f pdfa`), validado con veraPDF, con título,
+  autor, DOI, licencia y palabras clave en los metadatos XMP.
+- **Validación de EPUB con EPUBCheck y de HTML con el Nu Html Checker**,
+  los validadores oficiales del W3C, en artículos y libros.
+  - `jats-pub instalar` los descarga en versiones fijas (EPUBCheck 5.4.0,
+    vnu 26.12.22) y comprueba el hash antes de descomprimir.
+  - Los avisos que vienen de la plantilla de Quarto se separan y no hacen
+    fallar el libro, porque el editor no puede corregirlos.
+  - Si un validador no está instalado, el informe lo dice y sigue.
+- `jats-pub doctor` revisa también Java, veraPDF, EPUBCheck y vnu.
+
+### Errores corregidos
+
+- **El HTML y el EPUB de los artículos declaraban `lang="en"`** aunque el
+  texto estuviera en español. Lo detectó el Nu Html Checker. Lectores de
+  pantalla, buscadores y la división de palabras usaban el idioma
+  equivocado, y el PDF rotulaba «Table» y «Figure» en inglés. Ahora cada
+  salida declara el idioma de la revista.
+- **El PDF/A del libro salía sin título ni autor**, aunque veraPDF lo daba
+  por válido. Quarto compila un libro como `index.tex`, así que pdfx buscaba
+  `index.xmpdata` y no lo encontraba.
+- Límite conocido: con varios autores, pdfx deja vacío el campo Autor de la
+  información del documento. Los autores sí quedan, uno por uno, en los
+  metadatos XMP, que son los que manda la norma PDF/A.
+
+## 0.3.0 — 25 de diciembre de 2026
+
+jats-pub deja de ser solo de revistas. El objetivo es clonar y superar a
+gbpublisher entero, así que esta versión agrega **libros**: lo que
+gbpublisher trae hasta su versión 0.0.488, y en varios puntos algo más.
+La comparación completa está en el nuevo [ROADMAP.md](ROADMAP.md).
+
+### Libros (nuevo)
+
+- **Ficha de libro y de piezas** (`jats_pub/libros/`):
+  - ISBN por formato, con dígito de control: el impreso y el PDF comparten
+    uno, el EPUB lleva el suyo y el PDF puede tener uno propio. Un ISBN-10 se
+    convierte a 13.
+  - Encuadernación, materias Thema y BISAC, colección.
+  - Financiamiento del libro y de cada pieza.
+  - Piezas traducidas, con su idioma y título original.
+  - Partes; siglas y glosario con remisiones «véase».
+- **Canónico DocBook 5.2** validado contra el RNG oficial de OASIS con lxml.
+  gbpublisher necesita jing, es decir, Java. Además se comprueba que cada
+  enlace interno (cita, remisión) apunte a un id existente.
+- **PDF, HTML y EPUB del libro** con Quarto:
+  - página de créditos generada desde la ficha, con el ISBN rotulado por
+    formato; en el PDF va al reverso de la portada;
+  - siglas y glosario en párrafo francés con raya;
+  - una sigla con desarrollo en otro idioma sale en cursiva y una en el mismo
+    idioma en redonda (la misma regla que gbpublisher 0.0.487).
+- **Depósito Crossref de libros**, con un `content_item` por capítulo con DOI.
+  Cada capítulo lleva solo las referencias que cita su texto; gbpublisher
+  manda la lista entera.
+- **Depósito Thoth** en JSON, con la forma de la API de Thoth: obra
+  «de próxima aparición», contribuciones, una publicación por formato,
+  materias, financiamiento, capítulos y referencias. Una revisión previa frena
+  lo que Thoth rechazaría. El envío por la API viene en la próxima versión.
+- **Comando `jats-pub libro`** y libro de ejemplo completo en
+  `samples/libro_demo/`.
+
+### Errores corregidos
+
+- **Los metadatos del PDF/A se rompían con algunos caracteres.** Una barra
+  invertida salía como `\textbackslash\{\}`: el escape se aplicaba dos veces.
+  `~` y `^` no se escapaban, y un título escrito en dos renglones podía
+  cortar el `\Title` de pdfx. Es el mismo tipo de fallo que gbpublisher
+  0.0.485 corrigió en sus metadatos del PDF/A («libroen»).
+- **La GUI perdía los cambios sin avisar.** Cerrar la ventana o cargar otro
+  YAML descartaba los metadatos editados. Ahora pregunta si guardar,
+  descartar o cancelar, y también avisa si hay un proceso en curso. gbpublisher
+  0.0.488 agregó el mismo aviso.
+- **La clave de cita de un apellido compuesto se cortaba.** «Fals Borda,
+  Orlando» daba `Fals1979`; ahora da `FalsBorda1979`. Las tildes se reducen a
+  ASCII en la clave («Peña» da `Pena`).
+- **Las licencias salían sin tildes** («Atribucion», «Dedicacion»).
+
 ## 0.2.0 — 17 de diciembre de 2026
 
 Puesta al día frente a gbpublisher (versiones 0.0.312 a 0.0.485) y frente a lo

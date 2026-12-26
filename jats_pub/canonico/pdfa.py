@@ -10,6 +10,7 @@ metadatos XMP autodeclarativos para el cosechador del repositorio.
 """
 
 import os
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,20 +32,32 @@ class ResultadoValidacionPdfa:
     detalle: str
 
 
+_REEMPLAZOS_LATEX = {
+    "\\": r"\textbackslash{}",
+    "&": r"\&",
+    "%": r"\%",
+    "$": r"\$",
+    "#": r"\#",
+    "_": r"\_",
+    "{": r"\{",
+    "}": r"\}",
+    "~": r"\textasciitilde{}",
+    "^": r"\textasciicircum{}",
+}
+_ESPECIALES_LATEX = re.compile("|".join(re.escape(c) for c in _REEMPLAZOS_LATEX))
+
+
 def _escapar_latex(texto: str) -> str:
-    reemplazos = {
-        "\\": r"\textbackslash{}",
-        "&": r"\&",
-        "%": r"\%",
-        "$": r"\$",
-        "#": r"\#",
-        "_": r"\_",
-        "{": r"\{",
-        "}": r"\}",
-    }
-    for caracter, reemplazo in reemplazos.items():
-        texto = texto.replace(caracter, reemplazo)
-    return texto
+    """Escapa texto para los metadatos XMP de pdfx.
+
+    El reemplazo se hace en una sola pasada: reemplazar caracter por caracter
+    volvia a escapar las llaves de `\\textbackslash{}`. Los saltos de linea
+    (titulo escrito en dos renglones en el YAML) se convierten en un espacio:
+    una linea en blanco cortaria el argumento de \\Title, y gbpublisher
+    0.0.485 corrigio justo ese caso («libroen» en los metadatos).
+    """
+    texto = " ".join(texto.split())
+    return _ESPECIALES_LATEX.sub(lambda m: _REEMPLAZOS_LATEX[m.group(0)], texto)
 
 
 def _generar_xmpdata(articulo: Articulo, idioma: str) -> str:
@@ -68,6 +81,7 @@ def generar_pdfa(
     destino: Path,
     ruta_bib: Path | None = None,
     idioma: str = "es-CO",
+    csl: Path | None = None,
 ) -> Path:
     """Genera un PDF/A-2b del articulo en `destino`."""
     formato_pdfa = {
@@ -81,6 +95,8 @@ def generar_pdfa(
         cuerpo_markdown,
         ruta_bib=ruta_bib.name if ruta_bib else None,
         formato=formato_pdfa,
+        csl=csl,
+        idioma=idioma,
     )
     archivos_extra = {
         _NOMBRE_HEADER: "\\usepackage[a-2b,mathxmp]{pdfx}\n",

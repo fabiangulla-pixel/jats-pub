@@ -1,0 +1,5 @@
+DocBook 5.2 (OASIS Standard), esquema RELAX NG oficial.
+Fuente: https://docs.oasis-open.org/docbook/docbook/v5.2/os/rng/docbook.rng
+Copyright (c) OASIS Open. Distribuido según la política de derechos de
+propiedad intelectual de OASIS (https://www.oasis-open.org/policies-guidelines/ipr/),
+que permite copiarlo y redistribuirlo sin modificaciones.
