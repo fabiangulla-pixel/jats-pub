@@ -26,6 +26,8 @@ datas = [
     # RNG oficial de DocBook 5.2: sin el, el canonico de libros no se valida.
     (str(RAIZ / "jats_pub" / "libros" / "esquemas"), "jats_pub/libros/esquemas"),
     (str(RAIZ / "jats_pub" / "estilos_cita"), "jats_pub/estilos_cita"),
+    # Rangos oficiales del ISBN (guiones que exige Thoth).
+    (str(RAIZ / "jats_pub" / "datos"), "jats_pub/datos"),
 ]
 
 hiddenimports = [
@@ -58,6 +60,7 @@ hiddenimports = [
     "jats_pub.libros.thoth",
     "jats_pub.libros.quarto_libro",
     "jats_pub.libros.pipeline_libro",
+    "jats_pub.libros.thoth_api",
     # Validadores de EPUB/HTML (comando `instalar` y pipelines).
     "jats_pub.validadores_web",
 ]

@@ -1,6 +1,9 @@
 """Depósito Thoth (thoth.pub): el libro y sus capítulos como JSON, con la
-forma de las entidades de la API de Thoth (Work, Contribution, Publication,
-Subject, Funding, Language, WorkRelation, Reference).
+forma de las entidades de la API GraphQL de Thoth (Work, Title, Abstract,
+Contribution/Contributor, Publication, Subject, Funding/Institution,
+Language, WorkRelation, Reference), tal como es el esquema en diciembre
+de 2026: el título y los resúmenes son entidades aparte con su idioma, el
+ORCID va en la persona y no en la contribución, y el ISBN va con guiones.
 
 Lo mismo que gbpublisher 0.0.485 manda a Thoth:
 - el libro como «de próxima aparición» (el paso a publicado se hace en la web
@@ -14,8 +17,7 @@ Lo mismo que gbpublisher 0.0.485 manda a Thoth:
   separado.
 
 Antes de exportar, `revisar_thoth` frena los errores y avisa lo que falta.
-El envío por la API (crear la obra, subir tapa, PDF y EPUB) queda para la
-fase 2. Este JSON es lo que ese envío va a mandar.
+`jats_pub.libros.thoth_api` manda este mismo JSON a la API.
 """
 
 import json
@@ -24,6 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from jats_pub.canonico.bibliografia import claves_bibtex
+from jats_pub.identificadores import IdentificadorInvalido, isbn_con_guiones
 from jats_pub.libros.cargar import leer_pieza
 from jats_pub.libros.citas import formatear_referencia
 from jats_pub.libros.crossref_libro import claves_citadas
@@ -90,6 +93,77 @@ def _idioma(codigo: str) -> str:
     return _IDIOMA_639_2B.get(codigo, codigo.upper())
 
 
+def _locale(codigo: str) -> str:
+    """Código BCP-47 al estilo de Thoth: 'es' -> 'ES', 'es-CO' -> 'ES_CO'."""
+    return codigo.replace("-", "_").upper()
+
+
+def _isbn(isbn: str) -> str:
+    try:
+        return isbn_con_guiones(isbn)
+    except IdentificadorInvalido:
+        return isbn  # revisar_thoth lo marca como error antes de enviar
+
+
+def _titulos(
+    titulo: str,
+    subtitulo: str | None,
+    idioma: str,
+    original: str | None = None,
+    subtitulo_original: str | None = None,
+    idioma_original: str | None = None,
+) -> list[dict]:
+    titulos = [
+        {
+            "localeCode": _locale(idioma),
+            "fullTitle": _titulo_completo(titulo, subtitulo),
+            "title": titulo,
+            "subtitle": subtitulo,
+            "canonical": True,
+        }
+    ]
+    if original and idioma_original:
+        titulos.append(
+            {
+                "localeCode": _locale(idioma_original),
+                "fullTitle": _titulo_completo(original, subtitulo_original),
+                "title": original,
+                "subtitle": subtitulo_original,
+                "canonical": False,
+            }
+        )
+    return [{k: v for k, v in t.items() if v is not None} for t in titulos]
+
+
+def _resumenes(textos: list[tuple[str | None, str]]) -> list[dict]:
+    """[(texto, idioma)]: el primero es el canónico. Cada resumen va como LONG
+    y, si entra en el límite, también como SHORT."""
+    resumenes = []
+    for orden, (texto, idioma) in enumerate(textos):
+        if not texto:
+            continue
+        tipos = ["LONG"] + (["SHORT"] if len(texto) <= LIMITE_RESUMEN_CORTO else [])
+        resumenes += [
+            {
+                "content": texto,
+                "localeCode": _locale(idioma),
+                "abstractType": tipo,
+                "canonical": orden == 0,
+            }
+            for tipo in tipos
+        ]
+    return resumenes
+
+
+def _institucion(nombre: str, ror: str | None = None, doi: str | None = None) -> dict:
+    institucion = {"institutionName": nombre}
+    if ror:
+        institucion["ror"] = f"https://ror.org/{ror}"
+    if doi:
+        institucion["institutionDoi"] = _url_doi(doi)
+    return institucion
+
+
 def _url_doi(doi: str | None) -> str | None:
     return f"https://doi.org/{doi}" if doi else None
 
@@ -108,17 +182,20 @@ def _contribuciones(personas: list[Autor]) -> list[dict]:
             "firstName": persona.nombre,
             "lastName": persona.apellido,
             "fullName": persona.nombre_completo,
-            "orcid": f"https://orcid.org/{persona.orcid}" if persona.orcid else None,
+            "contributor": {
+                "firstName": persona.nombre,
+                "lastName": persona.apellido,
+                "fullName": persona.nombre_completo,
+            },
             "affiliations": [],
         }
+        if persona.orcid:
+            contribucion["contributor"]["orcid"] = f"https://orcid.org/{persona.orcid}"
         if persona.afiliacion:
             contribucion["affiliations"].append(
                 {
                     "affiliationOrdinal": 1,
-                    "institutionName": persona.afiliacion,
-                    "ror": f"https://ror.org/{persona.afiliacion_ror}"
-                    if persona.afiliacion_ror
-                    else None,
+                    "institution": _institucion(persona.afiliacion, persona.afiliacion_ror),
                 }
             )
         contribuciones.append(contribucion)
@@ -126,34 +203,22 @@ def _contribuciones(personas: list[Autor]) -> list[dict]:
 
 
 def _financiamientos(financiadores: list[Financiador]) -> list[dict]:
-    return [
-        {
-            "institutionName": f.nombre,
-            "ror": f"https://ror.org/{f.ror}" if f.ror else None,
-            "fundrefDoi": _url_doi(f.funder_id),
-            "grantNumber": f.numero_proyecto,
-        }
-        for f in financiadores
-    ]
+    financiamientos = []
+    for f in financiadores:
+        financiamiento = {"institution": _institucion(f.nombre, f.ror, f.funder_id)}
+        if f.numero_proyecto:
+            financiamiento["grantNumber"] = f.numero_proyecto
+        financiamientos.append(financiamiento)
+    return financiamientos
 
 
 def _idiomas(principal: str, original: str | None) -> list[dict]:
     if original and original != principal:
         return [
-            {
-                "languageCode": _idioma(principal),
-                "languageRelation": "TRANSLATED_INTO",
-                "mainLanguage": True,
-            },
-            {
-                "languageCode": _idioma(original),
-                "languageRelation": "TRANSLATED_FROM",
-                "mainLanguage": False,
-            },
+            {"languageCode": _idioma(principal), "languageRelation": "TRANSLATED_INTO"},
+            {"languageCode": _idioma(original), "languageRelation": "TRANSLATED_FROM"},
         ]
-    return [
-        {"languageCode": _idioma(principal), "languageRelation": "ORIGINAL", "mainLanguage": True}
-    ]
+    return [{"languageCode": _idioma(principal), "languageRelation": "ORIGINAL"}]
 
 
 def _referencia(referencia: Referencia, orden: int) -> dict:
@@ -190,11 +255,15 @@ def _publicaciones(libro: Libro) -> list[dict]:
     publicaciones = []
     if libro.isbn_impreso:
         tipo = "HARDBACK" if libro.encuadernacion == Encuadernacion.TAPA_DURA else "PAPERBACK"
-        publicaciones.append({"publicationType": tipo, "isbn": libro.isbn_impreso})
-    if libro.isbn_del_pdf:
-        publicaciones.append({"publicationType": "PDF", "isbn": libro.isbn_del_pdf})
+        publicaciones.append({"publicationType": tipo, "isbn": _isbn(libro.isbn_impreso)})
+    if libro.isbn_pdf:
+        publicaciones.append({"publicationType": "PDF", "isbn": _isbn(libro.isbn_pdf)})
+    elif libro.isbn_impreso:
+        # Thoth no admite el mismo ISBN en dos publicaciones: el PDF que
+        # comparte el del impreso va sin ISBN propio.
+        publicaciones.append({"publicationType": "PDF"})
     if libro.isbn_epub:
-        publicaciones.append({"publicationType": "EPUB", "isbn": libro.isbn_epub})
+        publicaciones.append({"publicationType": "EPUB", "isbn": _isbn(libro.isbn_epub)})
     return publicaciones
 
 
@@ -202,21 +271,33 @@ def _capitulo(libro: Libro, pieza: Pieza, orden: int, carpeta: Path) -> dict:
     claves = claves_bibtex(libro.referencias)
     citadas = claves_citadas(leer_pieza(pieza, carpeta), claves)
     por_clave = dict(zip(claves, libro.referencias, strict=True))
+    idioma = libro.idioma_de(pieza)
     obra = {
-        "workType": "BOOK_CHAPTER",
-        "workStatus": "FORTHCOMING",
-        "fullTitle": _titulo_completo(pieza.titulo_visible, pieza.subtitulo),
-        "title": pieza.titulo_visible,
-        "subtitle": pieza.subtitulo,
-        "doi": _url_doi(pieza.doi),
-        "publicationDate": libro.fecha_publicacion.isoformat() if libro.fecha_publicacion else None,
-        "license": url_licencia(libro.licencia),
-        "landingPage": pieza.url or libro.url,
-        "longAbstract": pieza.resumen,
-        "firstPage": pieza.pagina_inicial,
-        "lastPage": pieza.pagina_final,
+        "work": _sin_vacios(
+            {
+                "workType": "BOOK_CHAPTER",
+                "workStatus": "FORTHCOMING",
+                "doi": _url_doi(pieza.doi),
+                "publicationDate": libro.fecha_publicacion.isoformat()
+                if libro.fecha_publicacion
+                else None,
+                "license": url_licencia(libro.licencia),
+                "landingPage": pieza.url or libro.url,
+                "firstPage": pieza.pagina_inicial,
+                "lastPage": pieza.pagina_final,
+            }
+        ),
+        "titles": _titulos(
+            pieza.titulo_visible,
+            pieza.subtitulo,
+            idioma,
+            pieza.titulo_original,
+            pieza.subtitulo_original,
+            pieza.idioma_original,
+        ),
+        "abstracts": _resumenes([(pieza.resumen, idioma)]),
         "contributions": _contribuciones(libro.autores_de(pieza)),
-        "languages": _idiomas(libro.idioma_de(pieza), pieza.idioma_original),
+        "languages": _idiomas(idioma, pieza.idioma_original),
         "fundings": _financiamientos(pieza.financiamiento),
         "subjects": [
             {"subjectType": "KEYWORD", "subjectCode": palabra, "subjectOrdinal": i}
@@ -224,36 +305,32 @@ def _capitulo(libro: Libro, pieza: Pieza, orden: int, carpeta: Path) -> dict:
         ],
         "references": [_referencia(por_clave[c], i) for i, c in enumerate(citadas, start=1)],
     }
-    if pieza.titulo_original:
-        obra["originalTitle"] = _titulo_completo(pieza.titulo_original, pieza.subtitulo_original)
     return {"relationType": "HAS_CHILD", "relationOrdinal": orden, "relatedWork": obra}
+
+
+def _sin_vacios(datos: dict) -> dict:
+    return {k: v for k, v in datos.items() if v is not None}
 
 
 def generar_thoth(libro: Libro, carpeta: Path) -> dict:
     imagenes, cuadros = _contar(libro, carpeta)
-    resumen_corto = (
-        libro.resumen if libro.resumen and len(libro.resumen) <= LIMITE_RESUMEN_CORTO else None
+    obra = _sin_vacios(
+        {
+            "workType": _TIPO_OBRA[libro.tipo_efectivo],
+            "workStatus": "FORTHCOMING",
+            "edition": libro.edicion,
+            "doi": _url_doi(libro.doi),
+            "publicationDate": libro.fecha_publicacion.isoformat()
+            if libro.fecha_publicacion
+            else None,
+            "place": libro.lugar,
+            "license": url_licencia(libro.licencia),
+            "copyrightHolder": libro.titular_derechos,
+            "landingPage": libro.url,
+            "imageCount": imagenes,
+            "tableCount": cuadros,
+        }
     )
-    obra = {
-        "workType": _TIPO_OBRA[libro.tipo_efectivo],
-        "workStatus": "FORTHCOMING",
-        "fullTitle": _titulo_completo(libro.titulo, libro.subtitulo),
-        "title": libro.titulo,
-        "subtitle": libro.subtitulo,
-        "edition": libro.edicion,
-        "doi": _url_doi(libro.doi),
-        "publicationDate": libro.fecha_publicacion.isoformat() if libro.fecha_publicacion else None,
-        "place": libro.lugar,
-        "license": url_licencia(libro.licencia),
-        "copyrightHolder": libro.titular_derechos,
-        "landingPage": libro.url,
-        "shortAbstract": resumen_corto,
-        "longAbstract": libro.resumen,
-        "imageCount": imagenes,
-        "tableCount": cuadros,
-    }
-    if libro.titulo_original:
-        obra["originalTitle"] = _titulo_completo(libro.titulo_original, libro.subtitulo_original)
     materias = []
     for tipo, codigos in (
         ("THEMA", libro.thema),
@@ -267,9 +344,18 @@ def generar_thoth(libro: Libro, carpeta: Path) -> dict:
     capitulos = [p for p in libro.piezas if p.tipo in PIEZAS_CON_CONTENIDO]
     return {
         "formato": "jats-pub/thoth",
-        "version": 1,
+        "version": 2,
         "imprint": libro.editorial,
         "work": obra,
+        "titles": _titulos(
+            libro.titulo,
+            libro.subtitulo,
+            libro.idioma,
+            libro.titulo_original,
+            libro.subtitulo_original,
+            libro.idioma_original,
+        ),
+        "abstracts": _resumenes([(libro.resumen, libro.idioma), (libro.resumen_en, "en")]),
         "contributions": _contribuciones(libro.autores),
         "languages": _idiomas(libro.idioma, libro.idioma_original),
         "publications": _publicaciones(libro),
@@ -292,6 +378,21 @@ def revisar_thoth(libro: Libro) -> RevisionThoth:
     if not (libro.isbn_impreso or libro.isbn_pdf or libro.isbn_epub):
         revision.errores.append(
             "Ningún formato tiene ISBN: Thoth necesita al menos una publicación."
+        )
+    for etiqueta, isbn in (
+        ("impreso", libro.isbn_impreso),
+        ("PDF", libro.isbn_pdf),
+        ("EPUB", libro.isbn_epub),
+    ):
+        if isbn:
+            try:
+                isbn_con_guiones(isbn)
+            except IdentificadorInvalido as error:
+                revision.errores.append(f"ISBN {etiqueta}: {error} (Thoth lo pide con guiones).")
+    if libro.isbn_impreso and not libro.isbn_pdf:
+        revision.avisos.append(
+            "El PDF comparte el ISBN del impreso: en Thoth va sin ISBN, porque no admite "
+            "el mismo ISBN en dos publicaciones."
         )
     if libro.resumen and len(libro.resumen) > LIMITE_RESUMEN_CORTO:
         revision.avisos.append(

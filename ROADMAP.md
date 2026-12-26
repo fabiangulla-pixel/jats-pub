@@ -40,11 +40,11 @@ Estados: ✅ hecho · 🟡 parcial · ⬜ falta · ➖ no aplica (atado a la arq
 | PDF, HTML y EPUB del libro | ✅ | 0.3.0; créditos al reverso de la portada |
 | Siglas y glosario en párrafo francés con raya; «véase» | ✅ | 0.3.0 |
 | Depósito Crossref de libros (por capítulo) | ✅ | 0.3.0; cada capítulo con sus propias citas |
-| Depósito **Thoth** (JSON, validar, enviar, subir archivos) | 🟡 | 0.3.0 el JSON y la revisión; falta el envío por API y la subida de archivos |
+| Depósito **Thoth** (JSON, validar, enviar, subir archivos) | 🟡 | 0.5.0 envío por la API GraphQL (esquema dic-2026); falta subir tapa/PDF/EPUB y actualizar obras existentes |
 | PDF/A del libro | ✅ | 0.4.0, con metadatos XMP completos |
 | Índices analíticos (xindy) | ⬜ | Fase 2 |
 | Estilos de cita APA, ISO 690, IEEE, Vancouver | ✅ | 0.4.0 con CSL, también Chicago; libros y revistas, en todos los formatos |
-| Ficha del libro en la GUI | 🟡 | 0.4.0: datos de uso diario y piezas; autores, siglas, glosario y referencias aún en el YAML |
+| Ficha del libro en la GUI | ✅ | 0.5.0 completa: autores, siglas, glosario y referencias con diálogos |
 | ONIX 3.0 | ⬜ | gbpublisher no lo tiene; código reutilizable de TDM Seal |
 
 ## Flujo de trabajo y aplicación
@@ -67,13 +67,13 @@ Estados: ✅ hecho · 🟡 parcial · ⬜ falta · ➖ no aplica (atado a la arq
 ## Próximos pasos (fase 2)
 
 Hechos en 0.4.0: pestaña Libro, PDF/A del libro, estilos de cita CSL y
-validación de HTML (vnu) y EPUB (EPUBCheck).
+validación de HTML (vnu) y EPUB (EPUBCheck). En 0.5.0: pestaña Libro completa
+y envío a Thoth por la API.
 
-1. Pestaña Libro completa: autores, siglas, glosario y referencias con diálogos.
-2. Envío a Thoth por la API: crear o actualizar la obra y subir tapa, PDF y EPUB.
-3. Índices analíticos del libro.
-4. Subir el canónico de revistas a JATS 1.4.
-5. Número completo de revista en PDF, HTML y EPUB; XML Marcalyc.
+1. Thoth: subir tapa, PDF y EPUB, y actualizar una obra ya creada.
+2. Índices analíticos del libro.
+3. Subir el canónico de revistas a JATS 1.4.
+4. Número completo de revista en PDF, HTML y EPUB; XML Marcalyc.
 
 ## Fallos que gbpublisher corrigió y jats-pub tiene que revisar
 

@@ -1,13 +1,10 @@
 {
   "formato": "jats-pub/thoth",
-  "version": 1,
+  "version": 2,
   "imprint": "Editorial Universidad Católica de Colombia",
   "work": {
     "workType": "MONOGRAPH",
     "workStatus": "FORTHCOMING",
-    "fullTitle": "Memorias del agua: ensayos sobre ríos y comunidades en Colombia",
-    "title": "Memorias del agua",
-    "subtitle": "ensayos sobre ríos y comunidades en Colombia",
     "edition": 1,
     "doi": "https://doi.org/10.5555/memorias-del-agua",
     "publicationDate": "2026-11-15",
@@ -15,11 +12,44 @@
     "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "copyrightHolder": "Universidad Católica de Colombia",
     "landingPage": "https://example.org/libros/memorias-del-agua",
-    "shortAbstract": "Este libro reúne ensayos sobre la relación entre los ríos colombianos y las comunidades que viven de ellos: la pesca artesanal en el Magdalena, los conflictos por el agua en la sabana de Bogotá y la memoria oral de los pueblos ribereños.",
-    "longAbstract": "Este libro reúne ensayos sobre la relación entre los ríos colombianos y las comunidades que viven de ellos: la pesca artesanal en el Magdalena, los conflictos por el agua en la sabana de Bogotá y la memoria oral de los pueblos ribereños.",
     "imageCount": 0,
     "tableCount": 1
   },
+  "titles": [
+    {
+      "localeCode": "ES",
+      "fullTitle": "Memorias del agua: ensayos sobre ríos y comunidades en Colombia",
+      "title": "Memorias del agua",
+      "subtitle": "ensayos sobre ríos y comunidades en Colombia",
+      "canonical": true
+    }
+  ],
+  "abstracts": [
+    {
+      "content": "Este libro reúne ensayos sobre la relación entre los ríos colombianos y las comunidades que viven de ellos: la pesca artesanal en el Magdalena, los conflictos por el agua en la sabana de Bogotá y la memoria oral de los pueblos ribereños.",
+      "localeCode": "ES",
+      "abstractType": "LONG",
+      "canonical": true
+    },
+    {
+      "content": "Este libro reúne ensayos sobre la relación entre los ríos colombianos y las comunidades que viven de ellos: la pesca artesanal en el Magdalena, los conflictos por el agua en la sabana de Bogotá y la memoria oral de los pueblos ribereños.",
+      "localeCode": "ES",
+      "abstractType": "SHORT",
+      "canonical": true
+    },
+    {
+      "content": "This book gathers essays on the relationship between Colombian rivers and the communities that live from them.",
+      "localeCode": "EN",
+      "abstractType": "LONG",
+      "canonical": false
+    },
+    {
+      "content": "This book gathers essays on the relationship between Colombian rivers and the communities that live from them.",
+      "localeCode": "EN",
+      "abstractType": "SHORT",
+      "canonical": false
+    }
+  ],
   "contributions": [
     {
       "contributionType": "AUTHOR",
@@ -28,12 +58,19 @@
       "firstName": "Lucía",
       "lastName": "Arango Pérez",
       "fullName": "Lucía Arango Pérez",
-      "orcid": "https://orcid.org/0000-0002-1825-0097",
+      "contributor": {
+        "firstName": "Lucía",
+        "lastName": "Arango Pérez",
+        "fullName": "Lucía Arango Pérez",
+        "orcid": "https://orcid.org/0000-0002-1825-0097"
+      },
       "affiliations": [
         {
           "affiliationOrdinal": 1,
-          "institutionName": "Universidad Católica de Colombia",
-          "ror": "https://ror.org/01scwqh06"
+          "institution": {
+            "institutionName": "Universidad Católica de Colombia",
+            "ror": "https://ror.org/01scwqh06"
+          }
         }
       ]
     },
@@ -44,7 +81,12 @@
       "firstName": "Andrés",
       "lastName": "Molina Rueda",
       "fullName": "Andrés Molina Rueda",
-      "orcid": "https://orcid.org/0000-0001-9873-2725",
+      "contributor": {
+        "firstName": "Andrés",
+        "lastName": "Molina Rueda",
+        "fullName": "Andrés Molina Rueda",
+        "orcid": "https://orcid.org/0000-0001-9873-2725"
+      },
       "affiliations": []
     },
     {
@@ -54,29 +96,31 @@
       "firstName": "Clara",
       "lastName": "Restrepo Ortiz",
       "fullName": "Clara Restrepo Ortiz",
-      "orcid": null,
+      "contributor": {
+        "firstName": "Clara",
+        "lastName": "Restrepo Ortiz",
+        "fullName": "Clara Restrepo Ortiz"
+      },
       "affiliations": []
     }
   ],
   "languages": [
     {
       "languageCode": "SPA",
-      "languageRelation": "ORIGINAL",
-      "mainLanguage": true
+      "languageRelation": "ORIGINAL"
     }
   ],
   "publications": [
     {
       "publicationType": "PAPERBACK",
-      "isbn": "9789585123014"
+      "isbn": "978-958-5123-01-4"
     },
     {
-      "publicationType": "PDF",
-      "isbn": "9789585123014"
+      "publicationType": "PDF"
     },
     {
       "publicationType": "EPUB",
-      "isbn": "9789585123021"
+      "isbn": "978-958-5123-02-1"
     }
   ],
   "subjects": [
@@ -128,9 +172,10 @@
   ],
   "fundings": [
     {
-      "institutionName": "Ministerio de Ciencia, Tecnología e Innovación",
-      "ror": null,
-      "fundrefDoi": "https://doi.org/10.13039/100022965",
+      "institution": {
+        "institutionName": "Ministerio de Ciencia, Tecnología e Innovación",
+        "institutionDoi": "https://doi.org/10.13039/100022965"
+      },
       "grantNumber": "CT-000-2025"
     }
   ],
@@ -163,18 +208,22 @@
       "relationType": "HAS_CHILD",
       "relationOrdinal": 1,
       "relatedWork": {
-        "workType": "BOOK_CHAPTER",
-        "workStatus": "FORTHCOMING",
-        "fullTitle": "Prólogo",
-        "title": "Prólogo",
-        "subtitle": null,
-        "doi": null,
-        "publicationDate": "2026-11-15",
-        "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-        "landingPage": "https://example.org/libros/memorias-del-agua",
-        "longAbstract": null,
-        "firstPage": null,
-        "lastPage": null,
+        "work": {
+          "workType": "BOOK_CHAPTER",
+          "workStatus": "FORTHCOMING",
+          "publicationDate": "2026-11-15",
+          "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+          "landingPage": "https://example.org/libros/memorias-del-agua"
+        },
+        "titles": [
+          {
+            "localeCode": "ES",
+            "fullTitle": "Prólogo",
+            "title": "Prólogo",
+            "canonical": true
+          }
+        ],
+        "abstracts": [],
         "contributions": [
           {
             "contributionType": "AUTHOR",
@@ -183,15 +232,19 @@
             "firstName": "Andrés",
             "lastName": "Molina Rueda",
             "fullName": "Andrés Molina Rueda",
-            "orcid": "https://orcid.org/0000-0001-9873-2725",
+            "contributor": {
+              "firstName": "Andrés",
+              "lastName": "Molina Rueda",
+              "fullName": "Andrés Molina Rueda",
+              "orcid": "https://orcid.org/0000-0001-9873-2725"
+            },
             "affiliations": []
           }
         ],
         "languages": [
           {
             "languageCode": "SPA",
-            "languageRelation": "ORIGINAL",
-            "mainLanguage": true
+            "languageRelation": "ORIGINAL"
           }
         ],
         "fundings": [],
@@ -211,18 +264,23 @@
       "relationType": "HAS_CHILD",
       "relationOrdinal": 2,
       "relatedWork": {
-        "workType": "BOOK_CHAPTER",
-        "workStatus": "FORTHCOMING",
-        "fullTitle": "Introducción",
-        "title": "Introducción",
-        "subtitle": null,
-        "doi": "https://doi.org/10.5555/memorias-del-agua.intro",
-        "publicationDate": "2026-11-15",
-        "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-        "landingPage": "https://example.org/libros/memorias-del-agua",
-        "longAbstract": null,
-        "firstPage": null,
-        "lastPage": null,
+        "work": {
+          "workType": "BOOK_CHAPTER",
+          "workStatus": "FORTHCOMING",
+          "doi": "https://doi.org/10.5555/memorias-del-agua.intro",
+          "publicationDate": "2026-11-15",
+          "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+          "landingPage": "https://example.org/libros/memorias-del-agua"
+        },
+        "titles": [
+          {
+            "localeCode": "ES",
+            "fullTitle": "Introducción",
+            "title": "Introducción",
+            "canonical": true
+          }
+        ],
+        "abstracts": [],
         "contributions": [
           {
             "contributionType": "AUTHOR",
@@ -231,12 +289,19 @@
             "firstName": "Lucía",
             "lastName": "Arango Pérez",
             "fullName": "Lucía Arango Pérez",
-            "orcid": "https://orcid.org/0000-0002-1825-0097",
+            "contributor": {
+              "firstName": "Lucía",
+              "lastName": "Arango Pérez",
+              "fullName": "Lucía Arango Pérez",
+              "orcid": "https://orcid.org/0000-0002-1825-0097"
+            },
             "affiliations": [
               {
                 "affiliationOrdinal": 1,
-                "institutionName": "Universidad Católica de Colombia",
-                "ror": "https://ror.org/01scwqh06"
+                "institution": {
+                  "institutionName": "Universidad Católica de Colombia",
+                  "ror": "https://ror.org/01scwqh06"
+                }
               }
             ]
           }
@@ -244,8 +309,7 @@
         "languages": [
           {
             "languageCode": "SPA",
-            "languageRelation": "ORIGINAL",
-            "mainLanguage": true
+            "languageRelation": "ORIGINAL"
           }
         ],
         "fundings": [],
@@ -257,18 +321,37 @@
       "relationType": "HAS_CHILD",
       "relationOrdinal": 3,
       "relatedWork": {
-        "workType": "BOOK_CHAPTER",
-        "workStatus": "FORTHCOMING",
-        "fullTitle": "La pesca en la ciénaga: oficio y calendario",
-        "title": "La pesca en la ciénaga",
-        "subtitle": "oficio y calendario",
-        "doi": "https://doi.org/10.5555/memorias-del-agua.c1",
-        "publicationDate": "2026-11-15",
-        "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-        "landingPage": "https://example.org/libros/memorias-del-agua",
-        "longAbstract": "Describe el calendario de pesca de las ciénagas del Magdalena medio.",
-        "firstPage": null,
-        "lastPage": null,
+        "work": {
+          "workType": "BOOK_CHAPTER",
+          "workStatus": "FORTHCOMING",
+          "doi": "https://doi.org/10.5555/memorias-del-agua.c1",
+          "publicationDate": "2026-11-15",
+          "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+          "landingPage": "https://example.org/libros/memorias-del-agua"
+        },
+        "titles": [
+          {
+            "localeCode": "ES",
+            "fullTitle": "La pesca en la ciénaga: oficio y calendario",
+            "title": "La pesca en la ciénaga",
+            "subtitle": "oficio y calendario",
+            "canonical": true
+          }
+        ],
+        "abstracts": [
+          {
+            "content": "Describe el calendario de pesca de las ciénagas del Magdalena medio.",
+            "localeCode": "ES",
+            "abstractType": "LONG",
+            "canonical": true
+          },
+          {
+            "content": "Describe el calendario de pesca de las ciénagas del Magdalena medio.",
+            "localeCode": "ES",
+            "abstractType": "SHORT",
+            "canonical": true
+          }
+        ],
         "contributions": [
           {
             "contributionType": "AUTHOR",
@@ -277,12 +360,19 @@
             "firstName": "Lucía",
             "lastName": "Arango Pérez",
             "fullName": "Lucía Arango Pérez",
-            "orcid": "https://orcid.org/0000-0002-1825-0097",
+            "contributor": {
+              "firstName": "Lucía",
+              "lastName": "Arango Pérez",
+              "fullName": "Lucía Arango Pérez",
+              "orcid": "https://orcid.org/0000-0002-1825-0097"
+            },
             "affiliations": [
               {
                 "affiliationOrdinal": 1,
-                "institutionName": "Universidad Católica de Colombia",
-                "ror": "https://ror.org/01scwqh06"
+                "institution": {
+                  "institutionName": "Universidad Católica de Colombia",
+                  "ror": "https://ror.org/01scwqh06"
+                }
               }
             ]
           }
@@ -290,8 +380,7 @@
         "languages": [
           {
             "languageCode": "SPA",
-            "languageRelation": "ORIGINAL",
-            "mainLanguage": true
+            "languageRelation": "ORIGINAL"
           }
         ],
         "fundings": [],
@@ -323,18 +412,23 @@
       "relationType": "HAS_CHILD",
       "relationOrdinal": 4,
       "relatedWork": {
-        "workType": "BOOK_CHAPTER",
-        "workStatus": "FORTHCOMING",
-        "fullTitle": "Conflictos por el agua en la sabana",
-        "title": "Conflictos por el agua en la sabana",
-        "subtitle": null,
-        "doi": "https://doi.org/10.5555/memorias-del-agua.c2",
-        "publicationDate": "2026-11-15",
-        "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-        "landingPage": "https://example.org/libros/memorias-del-agua",
-        "longAbstract": null,
-        "firstPage": null,
-        "lastPage": null,
+        "work": {
+          "workType": "BOOK_CHAPTER",
+          "workStatus": "FORTHCOMING",
+          "doi": "https://doi.org/10.5555/memorias-del-agua.c2",
+          "publicationDate": "2026-11-15",
+          "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+          "landingPage": "https://example.org/libros/memorias-del-agua"
+        },
+        "titles": [
+          {
+            "localeCode": "ES",
+            "fullTitle": "Conflictos por el agua en la sabana",
+            "title": "Conflictos por el agua en la sabana",
+            "canonical": true
+          }
+        ],
+        "abstracts": [],
         "contributions": [
           {
             "contributionType": "AUTHOR",
@@ -343,12 +437,19 @@
             "firstName": "Lucía",
             "lastName": "Arango Pérez",
             "fullName": "Lucía Arango Pérez",
-            "orcid": "https://orcid.org/0000-0002-1825-0097",
+            "contributor": {
+              "firstName": "Lucía",
+              "lastName": "Arango Pérez",
+              "fullName": "Lucía Arango Pérez",
+              "orcid": "https://orcid.org/0000-0002-1825-0097"
+            },
             "affiliations": [
               {
                 "affiliationOrdinal": 1,
-                "institutionName": "Universidad Católica de Colombia",
-                "ror": "https://ror.org/01scwqh06"
+                "institution": {
+                  "institutionName": "Universidad Católica de Colombia",
+                  "ror": "https://ror.org/01scwqh06"
+                }
               }
             ]
           }
@@ -356,15 +457,15 @@
         "languages": [
           {
             "languageCode": "SPA",
-            "languageRelation": "ORIGINAL",
-            "mainLanguage": true
+            "languageRelation": "ORIGINAL"
           }
         ],
         "fundings": [
           {
-            "institutionName": "Universidad Católica de Colombia",
-            "ror": "https://ror.org/01scwqh06",
-            "fundrefDoi": null,
+            "institution": {
+              "institutionName": "Universidad Católica de Colombia",
+              "ror": "https://ror.org/01scwqh06"
+            },
             "grantNumber": "INV-2025-07"
           }
         ],
@@ -384,18 +485,29 @@
       "relationType": "HAS_CHILD",
       "relationOrdinal": 5,
       "relatedWork": {
-        "workType": "BOOK_CHAPTER",
-        "workStatus": "FORTHCOMING",
-        "fullTitle": "El río que habla",
-        "title": "El río que habla",
-        "subtitle": null,
-        "doi": "https://doi.org/10.5555/memorias-del-agua.c3",
-        "publicationDate": "2026-11-15",
-        "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-        "landingPage": "https://example.org/libros/memorias-del-agua",
-        "longAbstract": null,
-        "firstPage": null,
-        "lastPage": null,
+        "work": {
+          "workType": "BOOK_CHAPTER",
+          "workStatus": "FORTHCOMING",
+          "doi": "https://doi.org/10.5555/memorias-del-agua.c3",
+          "publicationDate": "2026-11-15",
+          "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+          "landingPage": "https://example.org/libros/memorias-del-agua"
+        },
+        "titles": [
+          {
+            "localeCode": "ES",
+            "fullTitle": "El río que habla",
+            "title": "El río que habla",
+            "canonical": true
+          },
+          {
+            "localeCode": "EN",
+            "fullTitle": "The talking river",
+            "title": "The talking river",
+            "canonical": false
+          }
+        ],
+        "abstracts": [],
         "contributions": [
           {
             "contributionType": "AUTHOR",
@@ -404,12 +516,19 @@
             "firstName": "Lucía",
             "lastName": "Arango Pérez",
             "fullName": "Lucía Arango Pérez",
-            "orcid": "https://orcid.org/0000-0002-1825-0097",
+            "contributor": {
+              "firstName": "Lucía",
+              "lastName": "Arango Pérez",
+              "fullName": "Lucía Arango Pérez",
+              "orcid": "https://orcid.org/0000-0002-1825-0097"
+            },
             "affiliations": [
               {
                 "affiliationOrdinal": 1,
-                "institutionName": "Universidad Católica de Colombia",
-                "ror": "https://ror.org/01scwqh06"
+                "institution": {
+                  "institutionName": "Universidad Católica de Colombia",
+                  "ror": "https://ror.org/01scwqh06"
+                }
               }
             ]
           },
@@ -420,26 +539,27 @@
             "firstName": "Clara",
             "lastName": "Restrepo Ortiz",
             "fullName": "Clara Restrepo Ortiz",
-            "orcid": null,
+            "contributor": {
+              "firstName": "Clara",
+              "lastName": "Restrepo Ortiz",
+              "fullName": "Clara Restrepo Ortiz"
+            },
             "affiliations": []
           }
         ],
         "languages": [
           {
             "languageCode": "SPA",
-            "languageRelation": "TRANSLATED_INTO",
-            "mainLanguage": true
+            "languageRelation": "TRANSLATED_INTO"
           },
           {
             "languageCode": "ENG",
-            "languageRelation": "TRANSLATED_FROM",
-            "mainLanguage": false
+            "languageRelation": "TRANSLATED_FROM"
           }
         ],
         "fundings": [],
         "subjects": [],
-        "references": [],
-        "originalTitle": "The talking river"
+        "references": []
       }
     }
   ]

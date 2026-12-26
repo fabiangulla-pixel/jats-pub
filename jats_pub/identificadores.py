@@ -14,6 +14,8 @@ que esta mal.
 """
 
 import re
+from functools import cache
+from pathlib import Path
 
 _ALFABETO_CROCKFORD = "0123456789abcdefghjkmnpqrstvwxyz"
 
@@ -217,3 +219,52 @@ def normalizar_isbn(valor: str) -> str:
         base = "978" + compacto[:9]
         return base + digito_isbn13(base)
     raise IdentificadorInvalido(f"ISBN invalido: {valor!r} (se esperan 10 o 13 digitos)")
+
+
+_RANGOS_ISBN = Path(__file__).resolve().parent / "datos" / "isbn" / "RangeMessage.xml"
+
+
+@cache
+def _grupos_isbn() -> dict[str, list[tuple[int, int, int]]]:
+    """{prefijo sin guion (p. ej. '978958'): [(desde, hasta, largo editorial)]}"""
+    from lxml import etree
+
+    analizador = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False)
+    raiz = etree.parse(str(_RANGOS_ISBN), analizador).getroot()
+    grupos = {}
+    for grupo in raiz.iter("Group"):
+        reglas = []
+        for regla in grupo.iter("Rule"):
+            desde, hasta = regla.findtext("Range").split("-")
+            reglas.append((int(desde), int(hasta), int(regla.findtext("Length"))))
+        grupos[grupo.findtext("Prefix").replace("-", "")] = reglas
+    return grupos
+
+
+def isbn_con_guiones(valor: str) -> str:
+    """ISBN-13 separado por guiones según los rangos oficiales de la Agencia
+    Internacional del ISBN: '9789585123014' -> '978-958-5123-01-4'.
+
+    Los guiones no se pueden deducir del número: dependen del grupo (país o
+    idioma) y del tramo asignado a la editorial. Thoth los exige.
+    """
+    isbn = normalizar_isbn(valor)
+    grupos = _grupos_isbn()
+    for largo_grupo in range(1, 6):
+        prefijo = isbn[: 3 + largo_grupo]
+        if prefijo not in grupos:
+            continue
+        resto = isbn[3 + largo_grupo : 12]
+        tramo = int(resto[:7].ljust(7, "0"))
+        for desde, hasta, largo in grupos[prefijo]:
+            if desde <= tramo <= hasta:
+                if largo == 0:
+                    break
+                return "-".join(
+                    (isbn[:3], isbn[3 : 3 + largo_grupo], resto[:largo], resto[largo:], isbn[12])
+                )
+        raise IdentificadorInvalido(
+            f"El ISBN {isbn} cae en un tramo sin asignar del grupo {prefijo[3:]}: "
+            "revisa el número o actualiza jats_pub/datos/isbn/RangeMessage.xml"
+        )
+    raise IdentificadorInvalido(f"El ISBN {isbn} no pertenece a ningún grupo registrado")

@@ -184,10 +184,26 @@ Salidas:
   raya, citas enlazadas a la bibliografía.
 - **`crossref`:** depósito 5.5.0 del libro más un `content_item` por capítulo
   con DOI. Cada capítulo lleva solo las obras que cita su texto.
-- **`thoth`:** JSON con la forma de la API de Thoth (obra, contribuciones,
-  publicaciones por formato, materias, financiamiento, capítulos y
-  referencias), con una revisión previa que frena lo que Thoth rechazaría. El
-  envío por la API queda para una versión siguiente.
+- **`thoth`:** JSON con la forma de la API GraphQL de Thoth (obra, títulos y
+  resúmenes por idioma, contribuciones, publicaciones por formato con el ISBN
+  con guiones, materias, financiamiento, capítulos y referencias), con una
+  revisión previa que frena lo que Thoth rechazaría.
+
+### Enviar a Thoth
+
+```bash
+jats-pub credenciales thoth                               # token personal e id del sello
+jats-pub enviar-thoth samples/libro_demo/libro.yaml --simular  # muestra los pasos, no escribe
+jats-pub enviar-thoth samples/libro_demo/libro.yaml            # crea la obra y sus capítulos
+```
+
+Crea el libro como «de próxima aparición» con todos sus datos y cada capítulo
+como obra hija. Antes de escribir revisa la ficha y frena si hay errores. Si
+ya hay una obra con el DOI del libro, no crea nada. Reutiliza las personas por
+ORCID y las instituciones por ROR o DOI de Funder, para no llenar Thoth de
+duplicados. Si algo falla a mitad de camino, dice qué obra quedó creada. La
+subida de la tapa, el PDF y el EPUB, y la actualización de una obra que ya
+existe, se hacen por ahora en la web de Thoth.
 
 ### Validar EPUB y HTML
 
@@ -215,10 +231,12 @@ con "Guardar y usar en Procesar" para pasar directo a la segunda pestaña;
 **Procesar**, con selectores de `.docx`/salidas, checkboxes de formato y el
 mismo reporte de validaciones que la CLI; y **Auditar JATS**, que audita uno o
 varios XML y guarda el informe en HTML o JSON; y **Libro**, que abre o crea
-la ficha de un libro, edita sus datos y la lista de piezas, la revisa en segundos
-sin componer («Revisar ficha») y genera los formatos elegidos. Lo que el
-formulario no muestra (autores, siglas, glosario, referencias) se conserva al
-guardar. El pipeline, la auditoría y la composición del libro corren en hilos
+la ficha de un libro y edita todo: datos, autores, siglas, glosario (con
+remisiones «véase» que siguen al término si se renombra o se borra),
+referencias (con la clave `@Clave` con que se citan), financiamiento y la lista
+de piezas. «Revisar ficha» la valida en segundos sin componer, incluidas las
+citas del texto que no tienen referencia; «Generar libro» produce los formatos
+elegidos. El pipeline, la auditoría y la composición del libro corren en hilos
 aparte para no congelar la interfaz.
 
 Otros comandos: `jats-pub version`, `jats-pub doctor` (revisa Quarto, Pandoc,
@@ -231,7 +249,7 @@ cambios está en [CHANGELOG.md](CHANGELOG.md).
 jats_pub/
 ├── cli.py                CLI (typer): version, doctor, procesar, procesar-numero, libro,
 │                         verificar-refs, auditar, credenciales, enviar-crossref, enviar-doaj,
-│                         instalar, gui
+│                         enviar-thoth, instalar, gui
 ├── pipeline.py           orquesta el flujo docx -> JATS -> salidas -> depositos
 ├── lote.py               procesa un numero completo (varios pares docx+yaml)
 ├── reporte.py            interpreta un ResultadoPipeline (lineas + fallo bloqueante), lo usan CLI y GUI
@@ -247,7 +265,8 @@ jats_pub/
 ├── indexadores/          crossref.py, doaj.py, scielo.py, redalyc.py
 ├── auditor/              auditor JATS: catalogo de mensajes, reglas por capas, informe HTML/JSON
 ├── libros/               libros: modelos (ficha y piezas), cargar, docbook, crossref_libro,
-│                         thoth, quarto_libro (PDF/HTML/EPUB), citas, pipeline_libro
+│                         thoth, thoth_api (envío por GraphQL), quarto_libro (PDF/HTML/EPUB),
+│                         citas, pipeline_libro
 ├── estilos.py           estilos de cita (CSL oficiales en estilos_cita/)
 ├── validadores_web.py   EPUBCheck y Nu Html Checker: instalación verificada y lectura del informe
 ├── identificadores.py    ORCID/ISSN/ROR/ISBN con digito verificador; DOI y Funder ID normalizados
@@ -285,7 +304,7 @@ sigue buscando en el `PATH` en tiempo de ejecución, igual que en modo fuente.
 check.bat          # ruff check + ruff format --check + pytest
 ```
 
-**Unas 310 pruebas.** La mayoría pasan en una máquina sin Quarto (el enriquecimiento del
+**Unas 340 pruebas.** La mayoría pasan en una máquina sin Quarto (el enriquecimiento del
 JATS se prueba sobre una salida real de Quarto guardada en `tests/fixtures/` y
 se valida contra el XSD oficial); los que renderizan PDF,
 PDF/A, HTML y EPUB de verdad están marcados con `@requiere_quarto` (ver

@@ -287,9 +287,9 @@ def auditar(
 
 @app.command()
 def credenciales(
-    servicio: str = typer.Argument(..., help="crossref o doaj"),
+    servicio: str = typer.Argument(..., help="crossref, doaj o thoth"),
 ) -> None:
-    """Guarda las credenciales de Crossref o DOAJ en ~/.jats-pub/credenciales.json
+    """Guarda las credenciales de Crossref, DOAJ o Thoth en ~/.jats-pub/credenciales.json
     (nunca en el YAML del proyecto, que se comparte).
     """
     from jats_pub.credenciales import guardar
@@ -301,8 +301,12 @@ def credenciales(
     elif servicio == "doaj":
         api_key = typer.prompt("API key de DOAJ", hide_input=True)
         ruta = guardar("doaj", {"api_key": api_key})
+    elif servicio == "thoth":
+        token = typer.prompt("Token personal de Thoth", hide_input=True)
+        imprint = typer.prompt("Id del sello (imprint) en Thoth (UUID)")
+        ruta = guardar("thoth", {"token": token, "imprint_id": imprint.strip()})
     else:
-        typer.echo("Servicio desconocido: usa 'crossref' o 'doaj'.")
+        typer.echo("Servicio desconocido: usa 'crossref', 'doaj' o 'thoth'.")
         raise typer.Exit(code=2)
     typer.echo(f"Credenciales de {servicio} guardadas en {ruta}")
 
@@ -371,6 +375,71 @@ def enviar_doaj(
     typer.echo(f"[doaj] {respuesta.detalle}{sufijo}")
     if not respuesta.exito:
         raise typer.Exit(code=1)
+
+
+@app.command("enviar-thoth")
+def enviar_thoth(
+    ficha: Path = typer.Argument(..., help="Ficha del libro (libro.yaml)"),
+    simular: bool = typer.Option(
+        False, "--simular", help="Recorre todo y muestra los pasos sin escribir nada en Thoth"
+    ),
+    imprint: str = typer.Option(
+        None, "--imprint", help="Id del sello en Thoth (por defecto, el de las credenciales)"
+    ),
+) -> None:
+    """Crea el libro y sus capítulos en Thoth por la API (revisa antes de enviar)."""
+    from jats_pub.credenciales import CredencialFaltante, leer_todas, obtener
+    from jats_pub.libros.cargar import LibroInvalido, cargar_libro
+    from jats_pub.libros.thoth import generar_thoth, revisar_thoth
+    from jats_pub.libros.thoth_api import ClienteThoth, ErrorThoth, enviar_a_thoth
+
+    try:
+        libro = cargar_libro(ficha)
+    except LibroInvalido as error:
+        typer.echo(str(error))
+        raise typer.Exit(code=2) from error
+    revision = revisar_thoth(libro)
+    for aviso in revision.avisos:
+        typer.echo(f"[thoth] aviso: {aviso}")
+    if not revision.apto:
+        typer.echo("[thoth] No se envía, hay errores:")
+        for error in revision.errores:
+            typer.echo(f"  - {error}")
+        raise typer.Exit(code=1)
+
+    token = None
+    guardadas = leer_todas().get("thoth") or {}
+    imprint = imprint or guardadas.get("imprint_id") or ""
+    if not simular:
+        try:
+            token = obtener("thoth", "token")["token"]
+        except CredencialFaltante as error:
+            typer.echo(f"[thoth] {error}")
+            raise typer.Exit(code=2) from error
+        if not typer.confirm(
+            f"Esto crea «{libro.titulo}» y sus capítulos en Thoth. ¿Continuar?", default=False
+        ):
+            raise typer.Exit(code=1)
+    elif not imprint:
+        imprint = "00000000-0000-4000-8000-000000000000"  # basta para simular
+
+    datos = generar_thoth(libro, ficha.parent)
+    try:
+        informe = enviar_a_thoth(datos, ClienteThoth(token), imprint, simular=simular)
+    except ErrorThoth as error:
+        typer.echo(f"[thoth] {error}")
+        raise typer.Exit(code=1) from error
+    for paso in informe.pasos:
+        typer.echo(f"  {paso}")
+    for aviso in informe.avisos:
+        typer.echo(f"[thoth] aviso: {aviso}")
+    if simular:
+        typer.echo(f"[thoth] Simulación: {len(informe.pasos)} pasos, no se escribió nada.")
+    else:
+        typer.echo(
+            f"[thoth] Creado: {informe.url_obra} ({len(informe.capitulos)} capítulos). "
+            "Queda como «de próxima aparición»: el paso a publicado se hace en Thoth."
+        )
 
 
 if __name__ == "__main__":

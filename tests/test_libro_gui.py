@@ -196,3 +196,157 @@ def test_cerrar_la_ventana_con_el_libro_sin_guardar_pregunta(qapp, proyecto, mon
     ventana.closeEvent(evento)
     assert not evento.isAccepted()
     assert preguntas == [True]
+
+
+# -- Listas: autores, siglas, glosario, referencias, financiamiento -------------
+
+
+def test_renombrar_un_termino_arrastra_las_remisiones() -> None:
+    glosario = [
+        {"termino": "subienda", "definicion": "a"},
+        {"termino": "bocachico", "definicion": "b", "vease": ["subienda"]},
+    ]
+    nuevo = logica.renombrar_termino(glosario, "subienda", "subienda del río")
+    assert nuevo[1]["vease"] == ["subienda del río"]
+    assert glosario[1]["vease"] == ["subienda"]  # no muta
+
+
+def test_quitar_un_termino_borra_las_remisiones_que_quedarian_rotas() -> None:
+    glosario = [
+        {"termino": "a", "definicion": "x"},
+        {"termino": "b", "definicion": "y", "vease": ["a"]},
+        {"termino": "c", "definicion": "z", "vease": ["a", "b"]},
+    ]
+    nuevo = logica.quitar_termino(glosario, 0)
+    assert nuevo == [
+        {"termino": "b", "definicion": "y"},
+        {"termino": "c", "definicion": "z", "vease": ["b"]},
+    ]
+
+
+def test_lista_vacia_desaparece_de_la_ficha(proyecto: Path) -> None:
+    ficha = logica.leer_ficha(proyecto)
+    valores, filas, origen = _formulario(ficha)
+    nueva = logica.aplicar_formulario(
+        ficha,
+        valores,
+        filas,
+        origen,
+        {"financiamiento": [], "siglas": [{"sigla": "X", "desarrollo": "Y"}]},
+    )
+    assert "financiamiento" not in nueva
+    assert nueva["siglas"] == [{"sigla": "X", "desarrollo": "Y"}]
+    assert nueva["glosario"] == ficha["glosario"]  # lo no pasado queda igual
+
+
+def test_las_referencias_muestran_su_clave_de_cita(proyecto: Path) -> None:
+    ficha = logica.leer_ficha(proyecto)
+    textos = logica.descripciones_referencias(ficha["referencias"])
+    assert textos[0].startswith("@FalsBorda1979 — Fals Borda")
+
+
+def test_revisar_detecta_citas_sin_referencia(proyecto: Path) -> None:
+    capitulo = proyecto.parent / "piezas" / "03_cienaga.md"
+    capitulo.write_text(
+        capitulo.read_text(encoding="utf-8")
+        + "\n\nComo dice @Nadie2001 [ver @fig-mapa; escribir a lucia@example.org].\n",
+        encoding="utf-8",
+    )
+    lineas = logica.informe_revision(logica.leer_ficha(proyecto), proyecto.parent)
+    huerfanas = [linea for linea in lineas if "cita sin referencia" in linea]
+    assert huerfanas == ["  - «La pesca en la ciénaga» cita sin referencia: @Nadie2001"]
+
+
+def test_el_ejemplo_no_tiene_citas_huerfanas(proyecto: Path) -> None:
+    libro = cargar_libro(proyecto)
+    assert logica.citas_sin_referencia(libro, proyecto.parent) == []
+
+
+# -- Diálogos y listas en el widget ---------------------------------------------
+
+
+def test_dialogo_de_sigla_valida_el_idioma(qapp) -> None:
+    from jats_pub.gui.dialogos import SiglaDialog
+
+    dialogo = SiglaDialog()
+    dialogo.campo_sigla.setText("ONU")
+    dialogo.campo_desarrollo.setText("United Nations")
+    dialogo.campo_idioma.setText("inglés")
+    dialogo._intentar_aceptar()
+    assert dialogo._sigla is None and not dialogo.etiqueta_error.isHidden()
+    dialogo.campo_idioma.setText("en")
+    dialogo._intentar_aceptar()
+    assert logica.entrada_a_dict(dialogo.sigla()) == {
+        "sigla": "ONU",
+        "desarrollo": "United Nations",
+        "idioma": "en",
+    }
+
+
+def test_dialogo_de_glosario_solo_ofrece_terminos_existentes(qapp) -> None:
+    from jats_pub.gui.dialogos import GlosarioDialog
+    from jats_pub.libros.modelos import EntradaGlosario
+
+    entrada = EntradaGlosario(termino="b", definicion="y", vease=["a"])
+    dialogo = GlosarioDialog(entrada, otros_terminos=["a", "c"])
+    assert dialogo.vease_marcados() == ["a"]
+    dialogo._intentar_aceptar()
+    assert dialogo.entrada() == entrada
+
+
+def _con_dialogo(widget, respuestas: list) -> list:
+    llamadas = []
+
+    def falso(clave, entrada, otros):
+        llamadas.append((clave, entrada, otros))
+        return respuestas.pop(0)
+
+    widget.abrir_dialogo = falso
+    return llamadas
+
+
+def test_widget_agrega_sigla_y_guarda(qapp, proyecto: Path) -> None:
+    widget = libro_widget.LibroWidget()
+    widget.cargar(proyecto)
+    siglas = widget.listas["siglas"]
+    antes = len(siglas.entradas)
+    _con_dialogo(widget, [{"sigla": "CAR", "desarrollo": "Corporación Autónoma Regional"}])
+    siglas.agregar()
+    assert len(siglas.entradas) == antes + 1
+    assert siglas.lista.count() == antes + 1
+    assert widget.hay_cambios_sin_guardar()
+    assert widget.guardar_cambios()
+    assert cargar_libro(proyecto).siglas[-1].sigla == "CAR"
+
+
+def test_widget_renombra_termino_y_cancelar_no_cambia_nada(qapp, proyecto: Path) -> None:
+    widget = libro_widget.LibroWidget()
+    widget.cargar(proyecto)
+    glosario = widget.listas["glosario"]
+    remitido = next(e["vease"][0] for e in glosario.entradas if e.get("vease"))
+    fila = next(i for i, e in enumerate(glosario.entradas) if e["termino"] == remitido)
+    glosario.lista.setCurrentRow(fila)
+
+    llamadas = _con_dialogo(widget, [None])
+    glosario.editar()
+    assert not widget.hay_cambios_sin_guardar()
+    assert remitido not in llamadas[0][2]  # no se ofrece remitir a sí mismo
+
+    original = dict(glosario.entradas[fila])
+    _con_dialogo(widget, [{**original, "termino": "nuevo nombre"}])
+    glosario.editar()
+    assert any(e.get("vease") == ["nuevo nombre"] for e in glosario.entradas)
+    assert widget.guardar_cambios()  # la ficha sigue validando: no hay remisiones rotas
+
+
+def test_widget_reordena_y_quita_autores(qapp, proyecto: Path) -> None:
+    widget = libro_widget.LibroWidget()
+    widget.cargar(proyecto)
+    autores = widget.listas["autores"]
+    primero = autores.entradas[0]
+    autores.lista.setCurrentRow(0)
+    autores.mover(1)
+    assert autores.entradas[1] == primero
+    autores.quitar()
+    assert primero not in autores.entradas
+    assert widget.ficha_actual()["autores"] == autores.entradas

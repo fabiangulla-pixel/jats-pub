@@ -1,0 +1,10 @@
+RangeMessage.xml: rangos oficiales de la Agencia Internacional del ISBN.
+
+Fuente:  https://www.isbn-international.org/export_rangemessage.xml
+Fecha:   26 de diciembre de 2026 (MessageDate del archivo)
+Uso:     poner los guiones de un ISBN-13 (jats_pub.identificadores.isbn_con_guiones).
+         Thoth exige el ISBN con guiones.
+
+Los guiones dependen del grupo (país o idioma) y del tramo de la editorial,
+que la Agencia amplía de vez en cuando. Si un ISBN nuevo no se puede
+separar, hay que actualizar este archivo con la misma URL.

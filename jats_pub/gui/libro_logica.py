@@ -9,15 +9,29 @@ conserva tal cual al guardar: editar el título no borra el glosario.
 from __future__ import annotations
 
 import copy
+import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
 from pydantic import ValidationError
 
+from jats_pub.canonico.bibliografia import claves_bibtex
 from jats_pub.estilos import ESTILOS
-from jats_pub.libros.modelos import Encuadernacion, Libro, TipoLibro, TipoPieza
+from jats_pub.libros.cargar import leer_pieza
+from jats_pub.libros.modelos import (
+    Encuadernacion,
+    EntradaGlosario,
+    Libro,
+    Sigla,
+    TipoLibro,
+    TipoPieza,
+)
 from jats_pub.libros.thoth import revisar_thoth
+from jats_pub.modelos.autor import Autor
+from jats_pub.modelos.financiador import Financiador
+from jats_pub.modelos.referencia import Referencia
 
 
 @dataclass(frozen=True)
@@ -114,7 +128,11 @@ def filas_de_piezas(ficha: dict) -> list[dict[str, str]]:
 
 
 def aplicar_formulario(
-    ficha: dict, valores: dict[str, str], filas: list[dict[str, str]], origen: list[int | None]
+    ficha: dict,
+    valores: dict[str, str],
+    filas: list[dict[str, str]],
+    origen: list[int | None],
+    listas: dict[str, list[dict]] | None = None,
 ) -> dict:
     """Devuelve una ficha nueva con lo editado y todo lo demás intacto.
 
@@ -148,7 +166,134 @@ def aplicar_formulario(
                 pieza.pop(clave, None)
         piezas.append(pieza)
     nueva["piezas"] = piezas
+    for clave, entradas in (listas or {}).items():
+        if entradas:
+            nueva[clave] = copy.deepcopy(entradas)
+        else:
+            nueva.pop(clave, None)
     return nueva
+
+
+# -- Listas: autores, siglas, glosario, referencias, financiamiento -------------
+
+
+@dataclass(frozen=True)
+class Lista:
+    clave: str
+    titulo: str
+    modelo: type
+    describir: Callable[[dict], str]
+
+
+def _describir_autor(d: dict) -> str:
+    texto = f"{d.get('nombre', '')} {d.get('apellido', '')}".strip()
+    rol = d.get("rol", "author")
+    if rol != "author":
+        texto += f" [{rol}]"
+    if d.get("orcid"):
+        texto += f" ({d['orcid']})"
+    return texto
+
+
+def _describir_sigla(d: dict) -> str:
+    texto = f"{d.get('sigla', '')} – {d.get('desarrollo', '')}"
+    return texto + (f" [{d['idioma']}]" if d.get("idioma") else "")
+
+
+def _describir_glosario(d: dict) -> str:
+    texto = f"{d.get('termino', '')}: {d.get('definicion', '')}"
+    if d.get("vease"):
+        texto += f" (véase {', '.join(d['vease'])})"
+    return texto
+
+
+def _describir_referencia(d: dict) -> str:
+    return f"{d.get('autores', '')} ({d.get('anio', '')}). {d.get('titulo', '')}"
+
+
+def _describir_financiador(d: dict) -> str:
+    texto = d.get("nombre", "")
+    if d.get("numero_proyecto"):
+        texto += f" – proyecto {d['numero_proyecto']}"
+    return texto
+
+
+LISTAS: tuple[Lista, ...] = (
+    Lista("autores", "Autores", Autor, _describir_autor),
+    Lista("siglas", "Siglas", Sigla, _describir_sigla),
+    Lista("glosario", "Glosario", EntradaGlosario, _describir_glosario),
+    Lista("referencias", "Referencias", Referencia, _describir_referencia),
+    Lista("financiamiento", "Financiamiento", Financiador, _describir_financiador),
+)
+
+
+def entrada_a_dict(modelo) -> dict:
+    """Modelo pydantic -> dict para el YAML, sin campos vacíos."""
+    return modelo.model_dump(mode="json", exclude_none=True, exclude_defaults=True)
+
+
+def descripciones_referencias(referencias: list[dict]) -> list[str]:
+    """Texto de cada referencia con la clave con que se cita (@Clave).
+
+    La clave sale del primer apellido y el año: si se corrigen, cambia, y las
+    citas del texto dejan de apuntar. Mostrarla evita la sorpresa.
+    """
+    try:
+        claves = claves_bibtex([Referencia(**r) for r in referencias])
+    except (ValidationError, TypeError):
+        return [_describir_referencia(r) for r in referencias]
+    return [f"@{c} — {_describir_referencia(r)}" for c, r in zip(claves, referencias, strict=True)]
+
+
+def renombrar_termino(glosario: list[dict], viejo: str, nuevo: str) -> list[dict]:
+    """Renombra una entrada y las remisiones «véase» que apuntan a ella."""
+    resultado = copy.deepcopy(glosario)
+    if viejo == nuevo:
+        return resultado
+    for entrada in resultado:
+        if entrada.get("vease"):
+            entrada["vease"] = [nuevo if v == viejo else v for v in entrada["vease"]]
+    return resultado
+
+
+def quitar_termino(glosario: list[dict], indice: int) -> list[dict]:
+    """Quita una entrada y las remisiones que apuntaban a ella."""
+    resultado = copy.deepcopy(glosario)
+    termino = resultado.pop(indice).get("termino")
+    for entrada in resultado:
+        if entrada.get("vease"):
+            entrada["vease"] = [v for v in entrada["vease"] if v != termino]
+            if not entrada["vease"]:
+                del entrada["vease"]
+    return resultado
+
+
+# Cita de pandoc: @Clave al comienzo, tras espacio, corchete, punto y coma o
+# guion (supresión del autor). Así no se toma el dominio de un correo.
+_CITA_RE = re.compile(r"(?:^|(?<=[\s\[;(-]))@([A-Za-z][\w:-]*\w)", re.MULTILINE)
+# Referencias cruzadas de Quarto, que también empiezan con @.
+_REFERENCIA_CRUZADA = ("fig-", "tbl-", "sec-", "eq-", "lst-", "thm-")
+
+
+def citas_sin_referencia(libro: Libro, carpeta: Path) -> list[str]:
+    """Citas @Clave del texto que no corresponden a ninguna referencia."""
+    conocidas = set(claves_bibtex(libro.referencias))
+    problemas = []
+    for pieza in libro.piezas:
+        if not pieza.archivo or not (carpeta / pieza.archivo).exists():
+            continue
+        texto = leer_pieza(pieza, carpeta)
+        faltan = []
+        for clave in _CITA_RE.findall(texto):
+            if clave.startswith(_REFERENCIA_CRUZADA) or clave in conocidas or clave in faltan:
+                continue
+            faltan.append(clave)
+        if faltan:
+            problemas.append(
+                f"«{pieza.titulo_visible}» cita sin referencia: "
+                + ", ".join(f"@{c}" for c in faltan)
+            )
+    return problemas
 
 
 def _ubicacion(error: dict) -> str:
@@ -184,6 +329,8 @@ def informe_revision(ficha: dict, carpeta: Path | None) -> list[str]:
         return ["La ficha no valida:"] + [f"  - {p}" for p in problemas]
     lineas = [f"Ficha válida: «{libro.titulo}», {len(libro.piezas)} piezas."]
     lineas += [f"  - {p}" for p in problemas]
+    if carpeta is not None:
+        lineas += [f"  - {p}" for p in citas_sin_referencia(libro, carpeta)]
     revision = revisar_thoth(libro)
     lineas.append("Thoth: apto para enviar" if revision.apto else "Thoth: NO apto")
     lineas += [f"  - ERROR: {e}" for e in revision.errores]

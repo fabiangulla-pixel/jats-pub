@@ -1,4 +1,4 @@
-"""Almacen de credenciales de Crossref y DOAJ, fuera de todo archivo de proyecto.
+"""Almacen de credenciales de Crossref, DOAJ y Thoth, fuera de todo archivo de proyecto.
 
 Las claves NO van en el YAML de metadatos: ese archivo se copia, se comparte
 con autores y vive en carpetas sincronizadas. Van a

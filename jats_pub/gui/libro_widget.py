@@ -1,15 +1,19 @@
-"""Pestaña «Libro»: abrir o crear la ficha de un libro, editar los datos de
-uso diario y la lista de piezas, revisarla en segundos (sin componer) y
-generar DocBook, PDF, PDF/A, HTML, EPUB, Crossref y Thoth.
+"""Pestaña «Libro»: abrir o crear la ficha de un libro; editar sus datos,
+autores, siglas, glosario, referencias, financiamiento y la lista de piezas;
+revisarla en segundos (sin componer) y generar DocBook, PDF, PDF/A, HTML,
+EPUB, Crossref y Thoth.
 
 La lógica vive en libro_logica.py (probada sin Qt); aquí solo hay widgets.
 """
 
 from __future__ import annotations
 
+import copy
+from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from pydantic import ValidationError
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -22,6 +26,7 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QLabel,
     QLineEdit,
+    QListWidget,
     QMessageBox,
     QPlainTextEdit,
     QPushButton,
@@ -29,11 +34,19 @@ from PySide6.QtWidgets import (
     QSplitter,
     QTableWidget,
     QTableWidgetItem,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
 
 from jats_pub.gui import libro_logica as logica
+from jats_pub.gui.dialogos import (
+    AutorDialog,
+    FinanciadorDialog,
+    GlosarioDialog,
+    ReferenciaDialog,
+    SiglaDialog,
+)
 from jats_pub.gui.worker import LibroWorker
 from jats_pub.libros.pipeline_libro import (
     FORMATOS_LIBRO_VALIDOS,
@@ -43,6 +56,86 @@ from jats_pub.libros.pipeline_libro import (
 
 _FORMATOS_POR_DEFECTO = {"docbook", "pdf", "html", "epub"}
 _ORIGEN = Qt.ItemDataRole.UserRole  # índice de la pieza original en la fila
+
+
+class ListaEditable(QWidget):
+    """Lista de entradas (dicts del YAML) con agregar, editar, quitar y
+    reordenar. Qué diálogo se abre y cómo se describe cada entrada lo decide
+    quien la crea."""
+
+    cambiada = Signal()
+
+    def __init__(
+        self,
+        describir: Callable[[list[dict]], list[str]],
+        editar: Callable[[list[dict], int | None], list[dict] | None],
+        quitar: Callable[[list[dict], int], list[dict]] | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.entradas: list[dict] = []
+        self._describir = describir
+        self._editar = editar
+        self._quitar = quitar
+        layout = QVBoxLayout(self)
+        self.lista = QListWidget()
+        self.lista.itemDoubleClicked.connect(lambda _item: self.editar())
+        layout.addWidget(self.lista, stretch=1)
+        botones = QHBoxLayout()
+        for texto, accion in (
+            ("Agregar", self.agregar),
+            ("Editar", self.editar),
+            ("Quitar", self.quitar),
+            ("Subir", lambda: self.mover(-1)),
+            ("Bajar", lambda: self.mover(1)),
+        ):
+            boton = QPushButton(texto)
+            boton.clicked.connect(accion)
+            botones.addWidget(boton)
+        layout.addLayout(botones)
+
+    def poner(self, entradas: list[dict], seleccion: int = -1) -> None:
+        self.entradas = copy.deepcopy(list(entradas))
+        self.lista.clear()
+        self.lista.addItems(self._describir(self.entradas))
+        if 0 <= seleccion < len(self.entradas):
+            self.lista.setCurrentRow(seleccion)
+
+    def _actualizar(self, entradas: list[dict], seleccion: int) -> None:
+        self.poner(entradas, seleccion)
+        self.cambiada.emit()
+
+    def agregar(self) -> None:
+        nuevas = self._editar(self.entradas, None)
+        if nuevas is not None:
+            self._actualizar(nuevas, len(nuevas) - 1)
+
+    def editar(self) -> None:
+        fila = self.lista.currentRow()
+        if fila < 0:
+            return
+        nuevas = self._editar(self.entradas, fila)
+        if nuevas is not None:
+            self._actualizar(nuevas, fila)
+
+    def quitar(self) -> None:
+        fila = self.lista.currentRow()
+        if fila < 0:
+            return
+        if self._quitar is not None:
+            nuevas = self._quitar(self.entradas, fila)
+        else:
+            nuevas = self.entradas[:fila] + self.entradas[fila + 1 :]
+        self._actualizar(nuevas, min(fila, len(nuevas) - 1))
+
+    def mover(self, paso: int) -> None:
+        fila = self.lista.currentRow()
+        destino = fila + paso
+        if fila < 0 or not 0 <= destino < len(self.entradas):
+            return
+        nuevas = list(self.entradas)
+        nuevas[fila], nuevas[destino] = nuevas[destino], nuevas[fila]
+        self._actualizar(nuevas, destino)
 
 
 def preguntar_cambios_sin_guardar(padre: QWidget) -> QMessageBox.StandardButton:
@@ -114,17 +207,22 @@ class LibroWidget(QWidget):
                 widget.setToolTip(campo.ayuda)
             self._campos[campo.clave] = widget
             formulario.addRow(campo.etiqueta, widget)
-        nota = QLabel(
-            "Autores, siglas, glosario, referencias y financiamiento se editan en el "
-            "YAML y se conservan al guardar desde aquí."
-        )
-        nota.setWordWrap(True)
-        formulario.addRow(nota)
         desplazable = QScrollArea()
         desplazable.setWidgetResizable(True)
         desplazable.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         desplazable.setWidget(contenedor)
-        divisor.addWidget(desplazable)
+        self.pestanias = QTabWidget()
+        self.pestanias.addTab(desplazable, "Ficha")
+        self.listas: dict[str, ListaEditable] = {}
+        for lista in logica.LISTAS:
+            editor = ListaEditable(
+                describir=self._describir(lista),
+                editar=lambda entradas, indice, c=lista.clave: self._editar(c, entradas, indice),
+                quitar=logica.quitar_termino if lista.clave == "glosario" else None,
+            )
+            self.listas[lista.clave] = editor
+            self.pestanias.addTab(editor, lista.titulo)
+        divisor.addWidget(self.pestanias)
 
         # Piezas + generación
         derecha = QWidget()
@@ -211,12 +309,14 @@ class LibroWidget(QWidget):
     def ficha_actual(self) -> dict:
         filas, origen = self._filas()
         valores = {c.clave: self._valor(c.clave) for c in logica.CAMPOS_FICHA}
-        return logica.aplicar_formulario(self._ficha, valores, filas, origen)
+        listas = {clave: editor.entradas for clave, editor in self.listas.items()}
+        return logica.aplicar_formulario(self._ficha, valores, filas, origen, listas)
 
     def _instantanea(self) -> tuple:
         filas, _ = self._filas()
         valores = tuple(self._valor(c.clave) for c in logica.CAMPOS_FICHA)
-        return valores, tuple(tuple(f.values()) for f in filas)
+        listas = tuple(repr(editor.entradas) for editor in self.listas.values())
+        return valores, tuple(tuple(f.values()) for f in filas), listas
 
     def hay_cambios_sin_guardar(self) -> bool:
         return self._instantanea() != self._guardado
@@ -241,7 +341,66 @@ class LibroWidget(QWidget):
         self.tabla.setRowCount(0)
         for indice, fila in enumerate(logica.filas_de_piezas(ficha)):
             self._insertar_fila(self.tabla.rowCount(), fila, indice)
+        for clave, editor in self.listas.items():
+            editor.poner(ficha.get(clave, []))
         self.marcar_guardado()
+
+    # -- Listas ---------------------------------------------------------------
+
+    @staticmethod
+    def _describir(lista: logica.Lista) -> Callable[[list[dict]], list[str]]:
+        if lista.clave == "referencias":
+            return logica.descripciones_referencias
+        return lambda entradas: [lista.describir(e) for e in entradas]
+
+    def _editar(self, clave: str, entradas: list[dict], indice: int | None) -> list[dict] | None:
+        """Abre el diálogo de la entrada `indice` (None = nueva) y devuelve la
+        lista completa ya modificada, o None si se canceló."""
+        actual = entradas[indice] if indice is not None else None
+        otros = [
+            e.get("termino", "")
+            for i, e in enumerate(entradas)
+            if clave == "glosario" and i != indice
+        ]
+        nueva = self.abrir_dialogo(clave, actual, otros)
+        if nueva is None:
+            return None
+        resultado = copy.deepcopy(entradas)
+        if indice is None:
+            resultado.append(nueva)
+            return resultado
+        if clave == "glosario":
+            resultado = logica.renombrar_termino(resultado, actual["termino"], nueva["termino"])
+        resultado[indice] = nueva
+        return resultado
+
+    def abrir_dialogo(self, clave: str, entrada: dict | None, otros: list[str]) -> dict | None:
+        """Único punto que abre un diálogo modal (las pruebas lo sustituyen)."""
+        lista = next(lst for lst in logica.LISTAS if lst.clave == clave)
+        modelo = None
+        if entrada is not None:
+            try:
+                modelo = lista.modelo(**entrada)
+            except (ValidationError, TypeError) as error:
+                QMessageBox.warning(
+                    self, "jats-pub", f"La entrada no valida y se abre vacía:\n{error}"
+                )
+        dialogos = {
+            "autores": (AutorDialog, "autor"),
+            "siglas": (SiglaDialog, "sigla"),
+            "referencias": (ReferenciaDialog, "referencia"),
+            "financiamiento": (FinanciadorDialog, "financiador"),
+        }
+        if clave == "glosario":
+            dialogo = GlosarioDialog(modelo, otros_terminos=otros, parent=self)
+            obtener = dialogo.entrada
+        else:
+            clase, metodo = dialogos[clave]
+            dialogo = clase(modelo, parent=self)
+            obtener = getattr(dialogo, metodo)
+        if not dialogo.exec():
+            return None
+        return logica.entrada_a_dict(obtener())
 
     def _insertar_fila(self, posicion: int, fila: dict[str, str], origen: int | None) -> None:
         self.tabla.insertRow(posicion)

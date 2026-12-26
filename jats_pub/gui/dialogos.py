@@ -1,5 +1,6 @@
-"""Dialogos modales para agregar/editar un Autor, una Referencia o un
-Financiador dentro del formulario de metadatos. Cada uno valida contra el
+"""Dialogos modales para agregar/editar un Autor, una Referencia, un
+Financiador (formulario de metadatos y pestania Libro), una Sigla o una
+entrada de glosario (pestania Libro). Cada uno valida contra el
 modelo pydantic real al aceptar, para no dejar entrar un ORCID con el digito
 verificador equivocado, un ROR mal copiado o un anio no numerico.
 
@@ -25,6 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from jats_pub.libros.modelos import EntradaGlosario, Sigla
 from jats_pub.modelos.autor import Autor, RolContribuyente
 from jats_pub.modelos.credit import RolCredit
 from jats_pub.modelos.financiador import Financiador
@@ -303,3 +305,101 @@ class FinanciadorDialog(_DialogoModelo):
     def financiador(self) -> Financiador:
         assert self._financiador is not None
         return self._financiador
+
+
+# -- Libros ---------------------------------------------------------------------
+
+
+class SiglaDialog(_DialogoModelo):
+    def __init__(self, sigla: Sigla | None = None, parent: QWidget | None = None) -> None:
+        super().__init__("Sigla", parent)
+        self.campo_sigla = QLineEdit()
+        self.campo_desarrollo = QLineEdit()
+        self.campo_idioma = QLineEdit()
+        self.campo_idioma.setPlaceholderText(
+            "solo si el desarrollo está en otro idioma (en, pt…): sale en cursiva"
+        )
+        for etiqueta, campo in [
+            ("Sigla:", self.campo_sigla),
+            ("Desarrollo:", self.campo_desarrollo),
+            ("Idioma del desarrollo:", self.campo_idioma),
+        ]:
+            self.formulario.addRow(etiqueta, campo)
+        if sigla is not None:
+            self.campo_sigla.setText(sigla.sigla)
+            self.campo_desarrollo.setText(sigla.desarrollo)
+            self.campo_idioma.setText(sigla.idioma or "")
+        self._sigla: Sigla | None = None
+
+    def _intentar_aceptar(self) -> None:
+        if not self.campo_sigla.text().strip() or not self.campo_desarrollo.text().strip():
+            self.etiqueta_error.setText("La sigla y su desarrollo son obligatorios.")
+            self.etiqueta_error.show()
+            return
+        try:
+            self._sigla = Sigla(
+                sigla=self.campo_sigla.text().strip(),
+                desarrollo=self.campo_desarrollo.text().strip(),
+                idioma=_texto(self.campo_idioma),
+            )
+        except ValidationError as error:
+            self._mostrar_error(error)
+            return
+        self.accept()
+
+    def sigla(self) -> Sigla:
+        assert self._sigla is not None
+        return self._sigla
+
+
+class GlosarioDialog(_DialogoModelo):
+    """Entrada de glosario. Las remisiones «véase» se eligen de las demás
+    entradas: no se puede remitir a un término que no existe."""
+
+    def __init__(
+        self,
+        entrada: EntradaGlosario | None = None,
+        otros_terminos: list[str] | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__("Entrada de glosario", parent)
+        self.campo_termino = QLineEdit()
+        self.campo_definicion = QLineEdit()
+        self.lista_vease = QListWidget()
+        self.lista_vease.setMaximumHeight(140)
+        marcados = set(entrada.vease) if entrada is not None else set()
+        for termino in otros_terminos or []:
+            item = QListWidgetItem(termino)
+            item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
+            item.setCheckState(Qt.Checked if termino in marcados else Qt.Unchecked)
+            self.lista_vease.addItem(item)
+        self.formulario.addRow("Término:", self.campo_termino)
+        self.formulario.addRow("Definición:", self.campo_definicion)
+        self.formulario.addRow("Véase:", self.lista_vease)
+        if entrada is not None:
+            self.campo_termino.setText(entrada.termino)
+            self.campo_definicion.setText(entrada.definicion)
+        self._entrada: EntradaGlosario | None = None
+
+    def vease_marcados(self) -> list[str]:
+        return [
+            self.lista_vease.item(i).text()
+            for i in range(self.lista_vease.count())
+            if self.lista_vease.item(i).checkState() == Qt.Checked
+        ]
+
+    def _intentar_aceptar(self) -> None:
+        termino = self.campo_termino.text().strip()
+        definicion = self.campo_definicion.text().strip()
+        if not termino or not definicion:
+            self.etiqueta_error.setText("El término y su definición son obligatorios.")
+            self.etiqueta_error.show()
+            return
+        self._entrada = EntradaGlosario(
+            termino=termino, definicion=definicion, vease=self.vease_marcados()
+        )
+        self.accept()
+
+    def entrada(self) -> EntradaGlosario:
+        assert self._entrada is not None
+        return self._entrada

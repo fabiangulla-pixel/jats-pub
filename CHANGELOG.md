@@ -1,5 +1,42 @@
 # Cambios
 
+## 0.5.0 — 26 de diciembre de 2026
+
+### Nuevo
+
+- **Envío a Thoth por la API** (`jats-pub enviar-thoth libro.yaml`). Crea en
+  Thoth el libro como «de próxima aparición» con sus títulos y resúmenes por
+  idioma, idiomas, publicaciones, materias, referencias, financiamiento y
+  autoría, y cada capítulo como obra hija.
+  - `--simular` muestra todos los pasos sin escribir nada.
+  - Revisa la ficha antes y frena si hay errores.
+  - No duplica: si el DOI del libro ya está en Thoth no crea nada, y
+    reutiliza personas por ORCID e instituciones por ROR o DOI de Funder.
+  - Si falla a mitad de camino, dice qué obra quedó creada.
+  - El token personal y el id del sello se guardan con
+    `jats-pub credenciales thoth`, fuera del proyecto.
+- **Pestaña «Libro» completa**: autores, siglas, glosario, referencias y
+  financiamiento se editan con diálogos que validan al aceptar.
+  - Las remisiones «véase» del glosario solo apuntan a términos que existen;
+    si un término se renombra, las remisiones lo siguen, y si se borra,
+    desaparecen.
+  - Cada referencia muestra la clave con que se cita (`@FalsBorda1979`).
+- **«Revisar ficha» detecta citas sin referencia** en el texto de las piezas,
+  sin confundirlas con correos ni con referencias cruzadas (`@fig-…`).
+- **ISBN con guiones** según los rangos oficiales de la Agencia Internacional
+  del ISBN (incluidos en `jats_pub/datos/isbn/`). Thoth los exige, y los
+  guiones no se pueden deducir sin esa tabla.
+
+### Cambios
+
+- **El JSON de Thoth sigue el esquema actual de la API** (versión 2 del
+  formato): el título y los resúmenes son entidades aparte con su idioma, el
+  ORCID va en la persona, las afiliaciones y el financiamiento apuntan a una
+  institución, y el ISBN va con guiones. La forma de 0.3.0 seguía un esquema
+  que Thoth ya no acepta.
+- El PDF que comparte el ISBN del impreso va a Thoth sin ISBN propio, porque
+  Thoth no admite el mismo ISBN en dos publicaciones. La revisión lo avisa.
+
 ## 0.4.0 — 25 de diciembre de 2026
 
 Fase 2 de libros: la pestaña «Libro» en la interfaz, estilos de cita, PDF/A

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jats-pub"
-version = "0.4.0"
+version = "0.5.0"
 description = "Single-source publishing local: Markdown/Word -> JATS canonico + PDF/HTML/EPUB + depositos a indexadores (DOAJ, CrossRef, SciELO, Redalyc)"
 requires-python = ">=3.12"
 dependencies = [
